@@ -37,10 +37,10 @@ P = dict(
     # motor
     nema=42.3, nema_len=48.0, nema_pilot=22.0, nema_holes=31.0,
     # tilt
-    axis_h=62.0,          # tilt axis above turntable top
+    axis_h=92.0,          # tilt axis above turntable top (tall yoke so the long barrel clears)
     servo_horn_h=13.0,    # MG90S tab top to horn face (measure yours)
     arm_in=64.0,          # arm inner faces at +/- arm_in
-    servo_arm_t=8.0, bear_arm_t=10.0, arm_w=90.0, arm_top=18.0, arm_r=26.0, foot_screw_y=41.0,
+    servo_arm_t=8.0, bear_arm_t=10.0, arm_w=90.0, arm_top=18.0, arm_r=26.0, foot_screw_y=(-41.0, 44.0),
     arm_out=91.5, cover_t=3.0,   # hollow yoke arms: outer face of the arm body, snap-on cover thickness
     foot_len=14.0, foot_t=6.0,
     cradle_in=55.0, cradle_t=4.0, cradle_d=44.0, cradle_r=25.0,
@@ -68,7 +68,7 @@ Z_AXIS = Z_TT_TOP + P["axis_h"]                   # 78
 CD = P["m"] * (P["z_gear"] + P["z_pinion"]) / 2 + P["backlash_cd"]  # 37.65
 MOTOR_XY = (0.0, -CD)
 BRACKET_SCREW_Y = -81.5
-BARREL_END = 62.0      # barrel tip, mm forward of the tilt axis
+BARREL_END = 150.0     # barrel tip, mm forward of the tilt axis
 WEBCAM_Z = 14.0        # webcam underside above the tilt axis
 COL_XY = [(P["col_r"] * math.cos(math.radians(45 + 90 * k)),
            P["col_r"] * math.sin(math.radians(45 + 90 * k))) for k in range(4)]
@@ -209,6 +209,11 @@ def pan_housing():
     for i in range(5):
         x = -12 + 6 * i
         t = t.cut(box(x - 1.5, x + 1.5, -r - 2, -100, -80, -45))
+    # armour bolt heads around the upper tier (clear of the front light)
+    for k in range(16):
+        a = math.radians(11.25 + 22.5 * k)
+        d = cq.Vector(math.cos(a), math.sin(a), 0)
+        t = t.union(cq.Workplane().add(cq.Solid.makeCylinder(2.5, 2.0, d * (r - 0.5) + cq.Vector(0, 0, -14), d)))
     # front: laser-armed status light
     t = t.cut(cyl_y(5.2, 100, r + 2, 0, -15))
     return t
@@ -293,14 +298,36 @@ def turntable():
     # arm feet inserts from the top
     fx = P["arm_in"] - P["foot_len"] / 2
     for x in (-fx, fx):
-        for y in (-P["foot_screw_y"], P["foot_screw_y"]):
+        for y in P["foot_screw_y"]:
             t = t.cut(cyl(P["f_insert3"], Z_TT_TOP - P["tt_insert_depth"], Z_TT_TOP + 1, x, y))
     return t
 
 
-ARM_OUT = [(-45, 16), (45, 16), (45, 30), (26, 62), (26, 78)]            # (y, z), mirrored, round top r 26
-ARM_IN = [(-42, 22), (42, 22), (42, 29.18), (23, 61.18), (23, 78)]      # 3 mm walls
-COVER_BOSSES = [(-35.0, 27.0), (35.0, 27.0), (0.0, 93.0)]                # (y, z) cover screw bosses
+def inset(pts, d, open_edge=None):
+    """Offset a closed (y, z) polygon inward by d (counter-clockwise points)."""
+    n = len(pts)
+    lines = []
+    for i in range(n):
+        (y0, z0), (y1, z1) = pts[i], pts[(i + 1) % n]
+        L = math.hypot(y1 - y0, z1 - z0)
+        ny, nz = -(z1 - z0) / L, (y1 - y0) / L          # left normal = inward for CCW
+        dd = -1.0 if i == open_edge else d                # the open edge moves outward 1 mm
+        lines.append(((y0 + ny * dd, z0 + nz * dd), (y1 - y0, z1 - z0)))
+    out = []
+    for i in range(n):
+        (p, u), (q, v) = lines[i - 1], lines[i]
+        den = u[0] * v[1] - u[1] * v[0]
+        t = ((q[0] - p[0]) * v[1] - (q[1] - p[1]) * v[0]) / den
+        out.append((round(p[0] + u[0] * t, 3), round(p[1] + u[1] * t, 3)))
+    return out
+
+
+ARM_OUT = [(-45, 16), (45, 16), (45, 30), (26, Z_AXIS - 16), (26, Z_AXIS)]   # (y, z), mirrored, round top r 26
+ARM_IN = [(-42, 22), (42, 22), (42, 0), (23, 0), (23, Z_AXIS)]
+_ai = inset([(-45, 16), (45, 16), (45, 30), (26, Z_AXIS - 16), (26, Z_AXIS + 30), (-26, Z_AXIS + 30), (-26, Z_AXIS - 16), (-45, 30)], 3)
+ARM_IN[2], ARM_IN[3] = _ai[2], _ai[3]                                       # 3 mm walls along the taper
+ARM_IN[0], ARM_IN[1] = (-42, 22), (42, 22)
+COVER_BOSSES = [(-35.0, 27.0), (35.0, 27.0), (0.0, Z_AXIS + 15)]          # (y, z) cover screw bosses
 
 
 def profile_yz(pts, r, x0, t):
@@ -316,7 +343,7 @@ def yoke():
     """One-piece U yoke: base plate on the turntable and two hollow tapered arms."""
     ai, ao = P["arm_in"], P["arm_out"]
     w, fs = P["arm_w"] / 2, P["foot_screw_y"]
-    y = box(-ai, ai, -w, w, Z_TT_TOP, Z_TT_TOP + P["foot_t"])
+    y = box(-ai, ai, -w, w + 3, Z_TT_TOP, Z_TT_TOP + P["foot_t"])
     for side in (-1, 1):
         xin = side * ai
         xwall = side * (ai + (P["servo_arm_t"] if side < 0 else P["bear_arm_t"]))
@@ -336,7 +363,7 @@ def yoke():
     # turntable screws, counterbored from the top, clear of the head at rest
     fx = ai - P["foot_len"] / 2
     for sx in (-fx, fx):
-        for sy in (-fs, fs):
+        for sy in fs:
             y = y.cut(cyl(P["f_m3"], Z_TT_TOP - 1, Z_TT_TOP + P["foot_t"] + 1, sx, sy))
             y = y.cut(cyl(6.0, Z_TT_TOP + P["foot_t"] - 3.2, Z_TT_TOP + P["foot_t"] + 1, sx, sy))
     # MG90S pocket through the servo arm's inner wall (tabs on its outer face)
@@ -360,9 +387,11 @@ def arm_cover(side):
     return c
 
 
-HEAD_OUT = [(-30, -22), (24, -22), (38, -8), (38, 8), (24, 22), (-30, 22)]     # (y, z above axis)
-HEAD_IN = [(-31, -19), (22.76, -19), (35, -6.76), (35, 6.76), (22.76, 19), (-31, 19)]
+HEAD_OUT = [(-34, -22), (22, -22), (36, -10), (38, 4), (26, 22), (-34, 22)]     # (y, z above axis), armoured wedge
+HEAD_IN = inset(HEAD_OUT, 3, open_edge=5)                                      # back edge left open
 HEAD_BOSSES = [(sx * 50.5, sz * 15.5) for sx in (-1, 1) for sz in (-1, 1)]     # (x, z above axis)
+BARREL_RIBS = (70.0, 92.0, 114.0)                                              # rib ring starts, 6 mm long
+WEBCAM_Y = -8.0                                                                # webcam centre, behind the axis
 
 
 def prism_x(pts, x0, x1):
@@ -371,42 +400,51 @@ def prism_x(pts, x0, x1):
 
 
 def head():
-    """Angular head: wedge front, barrel-style laser shroud on the tilt axis, webcam hood on top."""
+    """Armoured head: wedge glacis, mantlet and a long ribbed barrel shroud around the laser, webcam sight box on top."""
     ci, ct = P["cradle_in"], P["cradle_t"]
     A = Z_AXIS
     h = prism_x(HEAD_OUT, -ci - ct, ci + ct)
     h = h.cut(prism_x(HEAD_IN, -ci, ci))                              # hollow, open at the back
     for bx, bz in HEAD_BOSSES:                                       # back cover screw bosses
-        h = h.union(cyl_y(8.0, -30, -12, bx, A + bz))
-        h = h.cut(cyl_y(P["f_insert3"], -30.1, -30 + P["insert3_depth"], bx, A + bz))
+        h = h.union(cyl_y(8.0, -34, -16, bx, A + bz))
+        h = h.cut(cyl_y(P["f_insert3"], -34.1, -34 + P["insert3_depth"], bx, A + bz))
     # servo horn side: hub clearance + two M2 pilots; bearing side: boss on the 608 inner race
     h = h.cut(cyl_x(7.0, -ci - ct - 1, -ci + 1, 0, A))
     for z in (A - 10, A + 10):
         h = h.cut(cyl_x(1.7, -ci - ct - 1, -ci + 1, 0, z))
     h = h.union(cyl_x(11.0, ci + ct - 0.01, P["arm_in"], 0, A))
     h = h.cut(cyl_x(P["f_m8"], ci - 1, P["arm_in"] + 1, 0, A))
-    # barrel shroud with a muzzle collar; laser module at the tip, leads back into the head
-    h = h.union(cyl_y(18.0, 37, 54, 0, A))
-    h = h.union(cyl_y(21.0, 54, BARREL_END, 0, A))
-    h = h.cut(cyl_y(P["f_laser"], 51, BARREL_END + 1, 0, A))
-    h = h.cut(cyl_y(4.0, 30, 51.5, 0, A))
-    h = h.cut(cyl(2.5, A - 11, A, 0, BARREL_END - 5))                 # M3 grub (tapped) from below
-    # webcam hood on top: open front for the lens, cable slot at the back, 1/4-20 screw from inside
-    # the webcam sinks 8 mm into the head to keep its weight near the tilt axis
-    h = h.union(box(-41, 41, -17, 19, A + 22, A + 47))
-    h = h.cut(box(-38, 38, -15, 20, A + WEBCAM_Z, A + 44))
-    h = h.union(box(-ci, ci, -15, 15, A + WEBCAM_Z - 3, A + WEBCAM_Z))  # webcam shelf, wall to wall
-    h = h.cut(box(-7, 7, -18, -14, A + WEBCAM_Z, A + WEBCAM_Z + 9))
-    h = h.cut(cyl(6.5, A + WEBCAM_Z - 4, A + WEBCAM_Z + 1))
+    # mantlet, barrel, rib rings and muzzle; the laser sits in the muzzle, its leads run back down the barrel
+    h = h.union(cyl_y(34.0, 33, 46, 0, A))
+    h = h.union(cyl_y(16.0, 45.99, BARREL_END, 0, A))
+    for y0 in BARREL_RIBS:
+        h = h.union(cyl_y(20.0, y0, y0 + 6, 0, A))
+    h = h.union(cyl_y(22.0, BARREL_END - 14, BARREL_END, 0, A))
+    h = h.cut(cyl_y(P["f_laser"], BARREL_END - 11, BARREL_END + 1, 0, A))
+    h = h.cut(cyl_y(4.0, 30, BARREL_END - 10.5, 0, A))
+    h = h.cut(cyl(2.5, A - 12, A, 0, BARREL_END - 5))                # M3 grub (tapped) from below
+    # bolt heads along the upper glacis
+    gy, gz = (38 + 26) / 2, (4 + 22) / 2
+    n = (18 / math.hypot(18, 12), 12 / math.hypot(18, 12))            # outward normal of the upper glacis
+    for bx in (-44, -24, 24, 44):
+        base = cq.Vector(bx, gy - n[0] * 0.5, A + gz - n[1] * 0.5)
+        h = h.union(cq.Workplane().add(cq.Solid.makeCylinder(2.0, 2.0, base, cq.Vector(0, n[0], n[1]))))
+    # webcam sight box on top: open front for the lens, cable slot at the back, 1/4-20 screw from inside
+    wy0, wy1 = WEBCAM_Y - 15, WEBCAM_Y + 15
+    h = h.union(box(-41, 41, wy0 - 2, wy1 + 4, A + 22, A + 47))
+    h = h.cut(box(-38, 38, wy0, wy1 + 5, A + WEBCAM_Z, A + 44))
+    h = h.union(box(-ci, ci, wy0, wy1, A + WEBCAM_Z - 3, A + WEBCAM_Z))  # webcam shelf, wall to wall
+    h = h.cut(box(-7, 7, wy0 - 3, wy0 + 1, A + WEBCAM_Z, A + WEBCAM_Z + 9))
+    h = h.cut(cyl(6.5, A + WEBCAM_Z - 4, A + WEBCAM_Z + 1, 0, WEBCAM_Y))
     return h
 
 
 def head_back():
     ci, ct, A = P["cradle_in"], P["cradle_t"], Z_AXIS
-    b = box(-ci - ct, ci + ct, -33, -30, A - 22, A + 22)
+    b = box(-ci - ct, ci + ct, -37, -34, A - 22, A + 22)
     for bx, bz in HEAD_BOSSES:
-        b = b.cut(cyl_y(P["f_m3"], -34, -29, bx, A + bz))
-    b = b.cut(cyl_y(6.0, -34, -29, 0, A - 10))                        # laser leads out to the cable loop
+        b = b.cut(cyl_y(P["f_m3"], -38, -33, bx, A + bz))
+    b = b.cut(cyl_y(6.0, -38, -33, 0, A - 10))                        # laser leads out to the cable loop
     return b
 
 
@@ -435,7 +473,7 @@ def hardware():
     hw["hw_mg90s"] = sv
     hw["hw_608"] = cyl_x(22.0, ai, ai + 7.0, 0, Z_AXIS).cut(cyl_x(8.0, ai - 1, ai + 8, 0, Z_AXIS))
     hw["hw_m8_bolt"] = cyl_x(7.9, P["cradle_in"] - 7.0, ai + P["bear_arm_t"] + 2, 0, Z_AXIS)
-    hw["hw_webcam"] = box(-37.5, 37.5, -15, 15, Z_AXIS + WEBCAM_Z, Z_AXIS + WEBCAM_Z + 30)
+    hw["hw_webcam"] = box(-37.5, 37.5, WEBCAM_Y - 15, WEBCAM_Y + 15, Z_AXIS + WEBCAM_Z, Z_AXIS + WEBCAM_Z + 30)
     hw["hw_laser"] = cyl_y(6.0, BARREL_END - 10.5, BARREL_END, 0, Z_AXIS)
     return hw
 
