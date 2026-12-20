@@ -39,9 +39,9 @@ P = dict(
     axis_h=62.0,          # tilt axis above turntable top
     servo_horn_h=13.0,    # MG90S tab top to horn face (measure yours)
     arm_in=64.0,          # arm inner faces at +/- arm_in
-    servo_arm_t=8.0, bear_arm_t=10.0, arm_w=70.0, arm_top=18.0, foot_screw_y=29.0,
+    servo_arm_t=8.0, bear_arm_t=10.0, arm_w=70.0, arm_top=18.0, arm_r=26.0, foot_screw_y=29.0,
     foot_len=14.0, foot_t=6.0,
-    cradle_in=55.0, cradle_t=4.0, cradle_d=44.0,
+    cradle_in=55.0, cradle_t=4.0, cradle_d=44.0, cradle_r=25.0,
     # fits
     f_608=22.10, f_m3=3.4, f_insert3=4.0, insert3_depth=7.0, tt_insert_depth=6.0,
     f_insert4=5.6, f_m8=8.4, f_laser=6.2, f_shaft=5.15, shaft_flat=4.65,
@@ -178,7 +178,8 @@ def base_plate():
 def pan_housing():
     r, h, w, d = P["tub_d"] / 2, P["tub_h"], P["wall"], P["deck"]
     t = (cq.Workplane("XY").circle(r).extrude(h).translate((0, 0, -h))
-         .faces(">Z").edges().chamfer(P["tub_chamfer"]))
+         .faces(">Z").edges().chamfer(P["tub_chamfer"])
+         .faces("<Z").edges().chamfer(2.0))
     t = t.cut(cyl(2 * (r - w), -h - 1, -d))
     # columns on the diagonals with heat-set inserts at the bottom
     for cx, cy in COL_XY:
@@ -288,17 +289,27 @@ def turntable():
     return t
 
 
+def arm_profile(x0, t):
+    """Yoke side plate: 70 wide at the foot, tapering to a round top of radius arm_r about the tilt axis."""
+    w, r = P["arm_w"] / 2, P["arm_r"]
+    z0 = Z_TT_TOP
+    pts = [(-w, z0), (w, z0), (w, z0 + 20), (r, Z_AXIS - 16), (r, Z_AXIS)]
+    prof = (cq.Workplane("YZ").polyline(pts)
+            .threePointArc((0, Z_AXIS + r), (-r, Z_AXIS))
+            .lineTo(-r, Z_AXIS - 16).lineTo(-w, z0 + 20).close())
+    return prof.extrude(t).translate((x0, 0, 0))
+
+
 def _arm(side):
     """side -1: servo arm (-X), +1: bearing arm (+X)."""
     ai = P["arm_in"]
     t = P["servo_arm_t"] if side < 0 else P["bear_arm_t"]
     w = P["arm_w"] / 2
-    ztop = Z_AXIS + P["arm_top"]
+    x0 = -ai - t if side < 0 else ai
+    a = arm_profile(x0, t)
     if side < 0:
-        a = box(-ai - t, -ai, -w, w, Z_TT_TOP, ztop)
         a = a.union(box(-ai, -ai + P["foot_len"], -w, w, Z_TT_TOP, Z_TT_TOP + P["foot_t"]))
     else:
-        a = box(ai, ai + t, -w, w, Z_TT_TOP, ztop)
         a = a.union(box(ai - P["foot_len"], ai, -w, w, Z_TT_TOP, Z_TT_TOP + P["foot_t"]))
     fx = side * (ai - P["foot_len"] / 2)
     for y in (-P["foot_screw_y"], P["foot_screw_y"]):
@@ -328,10 +339,13 @@ def arm_bearing():
 
 def cradle():
     ci, ct, cd = P["cradle_in"], P["cradle_t"], P["cradle_d"] / 2
-    zb, zt = Z_AXIS - 30, Z_AXIS + 20
-    c = box(-ci - ct, -ci, -cd, cd, zb, zt)
-    c = c.union(box(ci, ci + ct, -cd, cd, zb, zt))
+    # round side plates about the tilt axis, joined by the camera platform and a top bar
+    rr = P["cradle_r"]
+    c = cyl_x(2 * rr, -ci - ct, -ci, 0, Z_AXIS)
+    c = c.union(cyl_x(2 * rr, ci, ci + ct, 0, Z_AXIS))
+    c = c.intersect(box(-ci - ct - 1, ci + ct + 1, -cd, cd, Z_AXIS - rr - 1, Z_AXIS + rr + 1))  # flat back for the bed
     c = c.union(box(-ci - ct, ci + ct, -cd, cd, Z_AXIS - 16, Z_AXIS - 12))  # camera platform
+    c = c.union(box(-ci, ci, -12, 12, Z_AXIS + 19, Z_AXIS + 22))            # top bar over the webcam
     # bearing-side boss touching only the 608 inner race
     c = c.union(cyl_x(11.0, ci + ct - 0.01, P["arm_in"], 0, Z_AXIS))
     c = c.cut(cyl_x(P["f_m8"], ci - 1, P["arm_in"] + 1, 0, Z_AXIS))

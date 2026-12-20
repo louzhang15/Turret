@@ -145,8 +145,10 @@ def test_first_layer():
     bad = []
     for p in L.PARTS:
         po = L.print_oriented(_parts[p.name], p.orient)
-        area = sum(f.Area() for f in po.faces("<Z").vals())
         bb = po.val().BoundingBox()
+        # measured: cross-section 0.2 mm above the bed (an edge or a tangent curve gives ~0)
+        layer = po.val().intersect(cq.Solid.makeBox(1000, 1000, 0.2, cq.Vector(-500, -500, bb.zmin)))
+        area = layer.Volume() / 0.2
         if area < min(300.0, 0.5 * bb.xlen * bb.ylen):
             bad.append(f"{p.name} {area:.0f} mm2")
     assert record("first layer: bed contact >= 300 mm2 or half the footprint for each part", not bad, "; ".join(bad))
