@@ -17,17 +17,18 @@ import cadquery as cq
 
 # ----------------------------------------------------------------- parameters
 P = dict(
-    # housing (tub)
-    tub=180.0, tub_h=95.0, wall=3.0, deck=5.0,
+    # housing: round puck
+    tub_d=220.0, tub_h=95.0, wall=3.0, deck=5.0, tub_chamfer=3.0,
+    col_r=102.0, col_d=11.0,   # insert columns on the diagonals, clear of the susan nuts at r 90
     # base plate / clamp tail
-    bp_t=5.0, bp_y_min=-150.0, bp_y_max=90.0,
+    bp_t=5.0, bp_y_min=-140.0, bp_tail_w=180.0,   # round plate + clamp tail (250 mm long)
     # lazy susan (6 in square, measure yours and edit)
     sus=152.0, sus_h=8.0, sus_id=100.0,
     sus_bot_r=90.0,     # bottom ring holes, on the diagonals
     sus_top_r=66.0,     # top ring holes, on the X/Y axes
     sus_access=(0.0, 66.0, 16.0),  # deck access hole x, y, dia: under a top-ring screw
     # turntable
-    tt=152.0, tt_t=8.0, tt_corner=8.0, hub_od=48.0, bore=26.0,
+    tt=220.0, tt_t=8.0, tt_chamfer=3.0, hub_od=48.0, bore=26.0,   # tt = disc diameter, covers the susan corners (r 107.5)
     # gears (module 1)
     m=1.0, z_gear=60, z_pinion=15, gear_face=8.0, pinion_face=10.0,
     backlash_cd=0.30, gear_addendum=0.9,
@@ -47,6 +48,7 @@ P = dict(
     f_nut3=5.7, f_nut8=13.3,
     # clamp
     clamp_w=25.0, clamp_x=60.0, throat=38.0, clamp_arm=30.0,
+    table_edge_y=-142.0,   # table edge, 2 mm past the plate tail
 )
 
 Z_DECK_TOP = 0.0
@@ -64,6 +66,10 @@ Z_AXIS = Z_TT_TOP + P["axis_h"]                   # 78
 CD = P["m"] * (P["z_gear"] + P["z_pinion"]) / 2 + P["backlash_cd"]  # 37.65
 MOTOR_XY = (0.0, -CD)
 BRACKET_SCREW_Y = -81.5
+COL_XY = [(P["col_r"] * math.cos(math.radians(45 + 90 * k)),
+           P["col_r"] * math.sin(math.radians(45 + 90 * k))) for k in range(4)]
+CLAMP_HOLE_Y = P["table_edge_y"] + 22.0     # M8 screw 22 mm in from the table edge
+CLAMP_Y_END = P["table_edge_y"] + 37.0      # top bar end, clear of the round housing
 
 
 # ------------------------------------------------------------------- helpers
@@ -153,31 +159,31 @@ def base_plate():
     t = P["bp_t"]
     z1 = Z_TUB_BOT
     z0 = z1 - t
-    p = box(-90, 90, P["bp_y_min"], P["bp_y_max"], z0, z1)
+    r = P["tub_d"] / 2
+    p = cyl(P["tub_d"], z0, z1)
+    tw = P["bp_tail_w"] / 2
+    p = p.union(box(-tw, tw, P["bp_y_min"], 0, z0, z1))
     # electronics bosses for a 90 x 70 perfboard (holes 82 x 62)
     for x in (-41, 41):
         for y in (14, 76):
             p = p.union(cyl(8, z1, z1 + 8, x, y))
             p = p.cut(cyl(P["f_insert3"], z1 + 1, z1 + 8.01, x, y))
-    # tub screws, counterbored from below
-    for x in (-81, 81):
-        for y in (-81, 81):
-            p = p.cut(cyl(P["f_m3"], z0 - 1, z1 + 1, x, y))
-            p = p.cut(cyl(6.5, z0 - 1, z0 + 3.0, x, y))
-    # cable notch for the laptop USB / 12 V lead at the back edge of the tail
+    # housing screws into the column inserts, counterbored from below
+    for x, y in COL_XY:
+        p = p.cut(cyl(P["f_m3"], z0 - 1, z1 + 1, x, y))
+        p = p.cut(cyl(6.5, z0 - 1, z0 + 3.0, x, y))
     return p
 
 
 def pan_housing():
-    s, h, w, d = P["tub"] / 2, P["tub_h"], P["wall"], P["deck"]
-    t = box(-s, s, -s, s, -h, 0)
-    t = t.cut(box(-s + w, s - w, -s + w, s - w, -h - 1, -d))
-    # corner columns with heat-set inserts at the bottom
-    for x in (-1, 1):
-        for y in (-1, 1):
-            cx, cy = 81 * x, 81 * y
-            t = t.union(box(cx - 6, cx + 6, cy - 6, cy + 6, -h, -d))
-            t = t.cut(cyl(P["f_insert3"], -h - 1, -h + P["insert3_depth"], cx, cy))
+    r, h, w, d = P["tub_d"] / 2, P["tub_h"], P["wall"], P["deck"]
+    t = (cq.Workplane("XY").circle(r).extrude(h).translate((0, 0, -h))
+         .faces(">Z").edges().chamfer(P["tub_chamfer"]))
+    t = t.cut(cyl(2 * (r - w), -h - 1, -d))
+    # columns on the diagonals with heat-set inserts at the bottom
+    for cx, cy in COL_XY:
+        t = t.union(cyl(P["col_d"], -h, -d + 0.01, cx, cy))
+        t = t.cut(cyl(P["f_insert3"], -h - 1, -h + P["insert3_depth"], cx, cy))
     # deck: hub hole, lazy susan bottom ring bolts, access hole, bracket screws
     t = t.cut(cyl(P["hub_od"] + 6, -d - 1, 1))
     for k in range(4):
@@ -188,14 +194,13 @@ def pan_housing():
     for x in (-15, 15):   # slotted +/-1.5 mm along Y to set the gear mesh
         t = t.cut(slot_y(P["f_m3"], P["f_m3"] + 3.0, -d - 1, 1, x, BRACKET_SCREW_Y))
     # +X wall: DC jack, power switch, laser arm switch, USB slot
-    xw0, xw1 = s - w - 1, s + 1
     for y, dia in ((50, 12.0), (25, 12.0), (0, 12.0)):
-        t = t.cut(cyl_x(dia, xw0, xw1, y, -60))
-    t = t.cut(box(xw0, xw1, 53, 67, -88, -76))
+        t = t.cut(cyl_x(dia, 85, r + 1, y, -60))
+    t = t.cut(box(80, r + 1, 53, 67, -88, -76))
     # -X wall vents
     for i in range(5):
         y = -16 + 8 * i
-        t = t.cut(box(-s - 1, -s + w + 1, y - 1.5, y + 1.5, -80, -40))
+        t = t.cut(box(-r - 1, -95, y - 1.5, y + 1.5, -80, -40))
     return t
 
 
@@ -261,9 +266,8 @@ def pan_gear():
 
 
 def turntable():
-    s = P["tt"] / 2
-    t = (cq.Workplane("XY").rect(P["tt"], P["tt"]).extrude(P["tt_t"])
-         .edges("|Z").fillet(P["tt_corner"]).translate((0, 0, Z_TT_BOT)))
+    t = (cq.Workplane("XY").circle(P["tt"] / 2).extrude(P["tt_t"])
+         .faces(">Z").edges().chamfer(P["tt_chamfer"]).translate((0, 0, Z_TT_BOT)))
     t = t.union(cyl(P["hub_od"], Z_GEAR_TOP, Z_TT_BOT + 0.01))
     t = t.cut(cyl(P["bore"], Z_GEAR_TOP - 1, Z_TT_TOP + 1))
     # gear inserts in the hub bottom
@@ -354,14 +358,15 @@ def table_clamp(xc):
     ztop_plate = Z_TUB_BOT                     # top of base plate tail (-95)
     z_table = Z_TUB_BOT - P["bp_t"]            # table top (-100)
     arm = P["clamp_arm"]
-    y_sp0, y_sp1 = -185.0, -155.0
+    e = P["table_edge_y"]
+    y_sp0, y_sp1 = e - 33.0, e - 3.0          # spine just past the table edge
     z_low_top = z_table - P["throat"]          # -138
     z_low_bot = z_low_top - arm                # -168
-    c = box(xc - w, xc + w, y_sp0, -115, ztop_plate, ztop_plate + arm)
+    c = box(xc - w, xc + w, y_sp0, CLAMP_Y_END, ztop_plate, ztop_plate + arm)
     c = c.union(box(xc - w, xc + w, y_sp0, y_sp1, z_low_bot, ztop_plate + arm))
-    c = c.union(box(xc - w, xc + w, y_sp0, -115, z_low_bot, z_low_top))
-    c = c.cut(cyl(8.5, z_low_bot - 1, z_low_top + 1, xc, -130))
-    c = c.cut(hexagon(P["f_nut8"], z_low_top - 7.0, z_low_top + 1, xc, -130))  # nut pulled down onto the pocket floor
+    c = c.union(box(xc - w, xc + w, y_sp0, CLAMP_Y_END, z_low_bot, z_low_top))
+    c = c.cut(cyl(8.5, z_low_bot - 1, z_low_top + 1, xc, CLAMP_HOLE_Y))
+    c = c.cut(hexagon(P["f_nut8"], z_low_top - 7.0, z_low_top + 1, xc, CLAMP_HOLE_Y))  # nut pulled down onto the pocket floor
     return c
 
 
@@ -392,7 +397,7 @@ def hardware():
     hw["hw_m8_bolt"] = cyl_x(7.9, P["cradle_in"] - 7.0, ai + P["bear_arm_t"] + 2, 0, Z_AXIS)
     hw["hw_webcam"] = box(-37.5, 37.5, -15, 15, Z_AXIS - 12, Z_AXIS + 18)
     hw["hw_laser"] = cyl_y(6.0, P["cradle_d"] / 2 - 10.5, P["cradle_d"] / 2, 0, Z_AXIS - 22)
-    hw["hw_table"] = box(-300, 300, -152, 300, Z_TUB_BOT - P["bp_t"] - 30, Z_TUB_BOT - P["bp_t"])
+    hw["hw_table"] = box(-300, 300, P["table_edge_y"], 300, Z_TUB_BOT - P["bp_t"] - 30, Z_TUB_BOT - P["bp_t"])
     return hw
 
 
