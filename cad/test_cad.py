@@ -90,7 +90,7 @@ def test_pan_rom():
 
 def test_tilt_rom():
     moving = {k: ALL[k] for k in L.TILT_GROUP}
-    fixed = {k: ALL[k] for k in ("turntable", "arm_servo", "arm_bearing", "hw_mg90s", "hw_608")}
+    fixed = {k: ALL[k] for k in ("turntable", "yoke", "servo_cover", "bearing_cover", "hw_mg90s", "hw_608")}
     hits = []
     ax_o = (0, 0, L.Z_AXIS)
     for ang in range(-45, 61, 5):
@@ -102,7 +102,7 @@ def test_tilt_rom():
                 v = overlap(r, fv)
                 if not (v < TOL_MM3):
                     hits.append(f"{ang} deg: {mk} x {fk} {v:.1f}")
-    assert record("tilt range: cradle + camera + laser -45..+60 deg in 5 deg steps", not hits,
+    assert record("tilt range: head + camera + laser -45..+60 deg in 5 deg steps", not hits,
                   "; ".join(hits[:6]))
 
 
@@ -182,10 +182,10 @@ def test_fits_and_walls():
     }
     bad = [k for k, ok in checks.items() if not ok]
     # measured: 608 pocket diameter in the printed part
-    cyls = [f for f in _parts["arm_bearing"].faces().vals() if f.geomType() == "CYLINDER"]
+    cyls = [f for f in _parts["yoke"].faces().vals() if f.geomType() == "CYLINDER"]
     radii = sorted({round(f._geomAdaptor().Cylinder().Radius() * 2, 3) for f in cyls})
     if 22.10 not in radii:
-        bad.append(f"608 pocket not found in arm_bearing (diameters {radii})")
+        bad.append(f"608 pocket not found in yoke (diameters {radii})")
     assert record(f"fits and walls: {len(checks) + 1} rules", not bad, "; ".join(bad))
 
 
@@ -205,7 +205,8 @@ def test_wire_path():
 def test_tilt_balance():
     # masses (g) at their centres: PETG ~1.27 g/cm3 at ~60% effective fill
     rho = 1.27e-3 * 0.6
-    items = [("cradle", ALL["cradle"].val().Volume() * rho, ALL["cradle"].val().Center()),
+    items = [(nm, ALL[nm].val().Volume() * rho, ALL[nm].val().Center()) for nm in ("head", "head_back")]
+    items += [
              ("webcam", 160.0, ALL["hw_webcam"].val().Center()),
              ("laser", 3.0, ALL["hw_laser"].val().Center())]
     m = sum(i[1] for i in items)
@@ -232,29 +233,22 @@ def test_assembly_access():
                    for k in range(-1, 3))
     if not on_screw:
         hits.append("access hole is not under a top-ring screw")
-    # 2. arm-foot screws: hex key straight down with the cradle level
+    # 2. yoke screws: hex key straight down with the head level
     fx = L.P["arm_in"] - L.P["foot_len"] / 2
     for sx in (-fx, fx):
         for sy in (-L.P["foot_screw_y"], L.P["foot_screw_y"]):
             key = L.cyl(6.0, L.Z_TT_TOP + L.P["foot_t"], L.Z_AXIS + 60, sx, sy)
-            for nm in ("cradle", "hw_webcam", "hw_mg90s", "arm_servo", "arm_bearing"):
+            for nm in ("head", "head_back", "hw_webcam", "hw_mg90s", "yoke"):
                 v = overlap(key, ALL[nm])
                 if not v < TOL_MM3:
                     hits.append(f"foot screw ({sx:.0f},{sy:.0f}) key x {nm} {v:.1f}")
-    # 3. clamp M8 nut pocket opens into the throat (nut pulled onto the pocket floor)
-    zt = L.Z_TUB_BOT - L.P["bp_t"] - L.P["throat"]
-    for nm, xc in (("table_clamp_L", -L.P["clamp_x"]), ("table_clamp_R", L.P["clamp_x"])):
-        nut = L.hexagon(13.0, zt - 6.8, zt, xc, L.CLAMP_HOLE_Y)
-        v = overlap(nut, ALL[nm])
-        if not v < TOL_MM3:
-            hits.append(f"{nm} nut pocket not open to the throat {v:.1f}")
     # 4. bracket deck screws reachable from above (outside the lazy susan)
     for x in (-15, 15):
         key = L.cyl(6.0, 0, 40, x, L.BRACKET_SCREW_Y)
         v = overlap(key, ALL["hw_lazy_susan"])
         if not v < TOL_MM3:
             hits.append(f"bracket screw under lazy susan {v:.1f}")
-    assert record("assembly access: susan screws, arm feet, clamp nut, bracket screws", not hits, "; ".join(hits))
+    assert record("assembly access: susan screws, yoke screws, bracket screws", not hits, "; ".join(hits))
 
 
 ALL_TESTS = [test_assembly_access, test_solids, test_static_interference, test_pan_rom, test_tilt_rom, test_gear_mesh,

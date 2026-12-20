@@ -18,7 +18,8 @@ import cadquery as cq
 # ----------------------------------------------------------------- parameters
 P = dict(
     # housing: round puck
-    tub_d=220.0, tub_h=95.0, wall=3.0, deck=5.0, tub_chamfer=3.0,
+    tub_d=220.0, tub_h=95.0, wall=4.0, deck=5.0, tub_chamfer=3.0,
+    band_z=(-34.0, -28.0), band_depth=2.0,   # shadow gap that splits the puck into two tiers
     col_r=102.0, col_d=11.0,   # insert columns on the diagonals, clear of the susan nuts at r 90
     # base plate / clamp tail
     bp_t=5.0, bp_y_min=-140.0, bp_tail_w=180.0,   # round plate + clamp tail (250 mm long)
@@ -39,7 +40,8 @@ P = dict(
     axis_h=62.0,          # tilt axis above turntable top
     servo_horn_h=13.0,    # MG90S tab top to horn face (measure yours)
     arm_in=64.0,          # arm inner faces at +/- arm_in
-    servo_arm_t=8.0, bear_arm_t=10.0, arm_w=70.0, arm_top=18.0, arm_r=26.0, foot_screw_y=29.0,
+    servo_arm_t=8.0, bear_arm_t=10.0, arm_w=90.0, arm_top=18.0, arm_r=26.0, foot_screw_y=41.0,
+    arm_out=91.5, cover_t=3.0,   # hollow yoke arms: outer face of the arm body, snap-on cover thickness
     foot_len=14.0, foot_t=6.0,
     cradle_in=55.0, cradle_t=4.0, cradle_d=44.0, cradle_r=25.0,
     # fits
@@ -66,6 +68,8 @@ Z_AXIS = Z_TT_TOP + P["axis_h"]                   # 78
 CD = P["m"] * (P["z_gear"] + P["z_pinion"]) / 2 + P["backlash_cd"]  # 37.65
 MOTOR_XY = (0.0, -CD)
 BRACKET_SCREW_Y = -81.5
+BARREL_END = 62.0      # barrel tip, mm forward of the tilt axis
+WEBCAM_Z = 14.0        # webcam underside above the tilt axis
 COL_XY = [(P["col_r"] * math.cos(math.radians(45 + 90 * k)),
            P["col_r"] * math.sin(math.radians(45 + 90 * k))) for k in range(4)]
 CLAMP_HOLE_Y = P["table_edge_y"] + 22.0     # M8 screw 22 mm in from the table edge
@@ -159,10 +163,7 @@ def base_plate():
     t = P["bp_t"]
     z1 = Z_TUB_BOT
     z0 = z1 - t
-    r = P["tub_d"] / 2
     p = cyl(P["tub_d"], z0, z1)
-    tw = P["bp_tail_w"] / 2
-    p = p.union(box(-tw, tw, P["bp_y_min"], 0, z0, z1))
     # electronics bosses for a 90 x 70 perfboard (holes 82 x 62)
     for x in (-41, 41):
         for y in (14, 76):
@@ -172,6 +173,10 @@ def base_plate():
     for x, y in COL_XY:
         p = p.cut(cyl(P["f_m3"], z0 - 1, z1 + 1, x, y))
         p = p.cut(cyl(6.5, z0 - 1, z0 + 3.0, x, y))
+    # four 12 mm stick-on rubber feet, 1 mm locating recesses
+    for k in range(4):
+        a = math.radians(90 * k)
+        p = p.cut(cyl(12.4, z0 - 1, z0 + 1.0, 92 * math.cos(a), 92 * math.sin(a)))
     return p
 
 
@@ -194,14 +199,18 @@ def pan_housing():
     t = t.cut(cyl(ad, -d - 1, 1, ax, ay))
     for x in (-15, 15):   # slotted +/-1.5 mm along Y to set the gear mesh
         t = t.cut(slot_y(P["f_m3"], P["f_m3"] + 3.0, -d - 1, 1, x, BRACKET_SCREW_Y))
-    # +X wall: DC jack, power switch, laser arm switch, USB slot
-    for y, dia in ((50, 12.0), (25, 12.0), (0, 12.0)):
-        t = t.cut(cyl_x(dia, 85, r + 1, y, -60))
-    t = t.cut(box(80, r + 1, 53, 67, -88, -76))
-    # -X wall vents
+    # two-tier look: shallow recessed band around the wall
+    z0b, z1b = P["band_z"]
+    t = t.cut(cyl(2 * r + 2, z0b, z1b).cut(cyl(2 * (r - P["band_depth"]), z0b - 1, z1b + 1)))
+    # back wall (-Y, table side): DC jack, power switch, laser arm switch, USB slot, vents
+    for x in (50, 30, -30):
+        t = t.cut(cyl_y(12.0, -r - 2, -90, x, -60))
+    t = t.cut(box(-56, -42, -r - 2, -85, -88, -76))
     for i in range(5):
-        y = -16 + 8 * i
-        t = t.cut(box(-r - 1, -95, y - 1.5, y + 1.5, -80, -40))
+        x = -12 + 6 * i
+        t = t.cut(box(x - 1.5, x + 1.5, -r - 2, -100, -80, -45))
+    # front: laser-armed status light
+    t = t.cut(cyl_y(5.2, 100, r + 2, 0, -15))
     return t
 
 
@@ -289,99 +298,116 @@ def turntable():
     return t
 
 
-def arm_profile(x0, t):
-    """Yoke side plate: 70 wide at the foot, tapering to a round top of radius arm_r about the tilt axis."""
-    w, r = P["arm_w"] / 2, P["arm_r"]
-    z0 = Z_TT_TOP
-    pts = [(-w, z0), (w, z0), (w, z0 + 20), (r, Z_AXIS - 16), (r, Z_AXIS)]
-    prof = (cq.Workplane("YZ").polyline(pts)
-            .threePointArc((0, Z_AXIS + r), (-r, Z_AXIS))
-            .lineTo(-r, Z_AXIS - 16).lineTo(-w, z0 + 20).close())
-    return prof.extrude(t).translate((x0, 0, 0))
+ARM_OUT = [(-45, 16), (45, 16), (45, 30), (26, 62), (26, 78)]            # (y, z), mirrored, round top r 26
+ARM_IN = [(-42, 22), (42, 22), (42, 29.18), (23, 61.18), (23, 78)]      # 3 mm walls
+COVER_BOSSES = [(-35.0, 27.0), (35.0, 27.0), (0.0, 93.0)]                # (y, z) cover screw bosses
 
 
-def _arm(side):
-    """side -1: servo arm (-X), +1: bearing arm (+X)."""
-    ai = P["arm_in"]
-    t = P["servo_arm_t"] if side < 0 else P["bear_arm_t"]
-    w = P["arm_w"] / 2
-    x0 = -ai - t if side < 0 else ai
-    a = arm_profile(x0, t)
-    if side < 0:
-        a = a.union(box(-ai, -ai + P["foot_len"], -w, w, Z_TT_TOP, Z_TT_TOP + P["foot_t"]))
-    else:
-        a = a.union(box(ai - P["foot_len"], ai, -w, w, Z_TT_TOP, Z_TT_TOP + P["foot_t"]))
-    fx = side * (ai - P["foot_len"] / 2)
-    for y in (-P["foot_screw_y"], P["foot_screw_y"]):
-        a = a.cut(cyl(P["f_m3"], Z_TT_TOP - 1, Z_TT_TOP + P["foot_t"] + 1, fx, y))
-        a = a.cut(cyl(6.0, Z_TT_TOP + P["foot_t"] - 3.2, Z_TT_TOP + P["foot_t"] + 1, fx, y))
-    return a
+def profile_yz(pts, r, x0, t):
+    """Closed YZ profile: pts up one side (y, z), a top arc of radius r about the tilt axis, mirrored back down."""
+    pts = [(y, z) for y, z in pts]
+    w = cq.Workplane("YZ").polyline(pts).threePointArc((0, Z_AXIS + r), (-pts[-1][0], pts[-1][1]))
+    for y, z in reversed(pts[2:-1]):
+        w = w.lineTo(-y, z)
+    return w.close().extrude(t).translate((x0, 0, 0))
 
 
-def arm_servo():
-    a = _arm(-1)
-    ai, t = P["arm_in"], P["servo_arm_t"]
-    # MG90S pocket 22.9 x 12.5; output shaft on the tilt axis, 5.95 mm from the body end
+def yoke():
+    """One-piece U yoke: base plate on the turntable and two hollow tapered arms."""
+    ai, ao = P["arm_in"], P["arm_out"]
+    w, fs = P["arm_w"] / 2, P["foot_screw_y"]
+    y = box(-ai, ai, -w, w, Z_TT_TOP, Z_TT_TOP + P["foot_t"])
+    for side in (-1, 1):
+        xin = side * ai
+        xwall = side * (ai + (P["servo_arm_t"] if side < 0 else P["bear_arm_t"]))
+        x0, x1 = sorted((xin, side * ao))
+        y = y.union(profile_yz(ARM_OUT, P["arm_r"], x0, x1 - x0))
+        c0, c1 = sorted((xwall, side * (ao + 0.1)))
+        y = y.cut(profile_yz(ARM_IN, P["arm_r"] - 3, c0, c1 - c0))
+        for by, bz in COVER_BOSSES:
+            b0, b1 = sorted((xwall - side * 0.5, side * ao))
+            y = y.union(cyl_x(8.0, b0, b1, by, bz))
+            i0, i1 = sorted((side * (ao - P["insert3_depth"]), side * (ao + 0.5)))
+            y = y.cut(cyl_x(P["f_insert3"], i0, i1, by, bz))
+    # cable hole over the hub bore, servo lead hole and groove to it
+    y = y.cut(cyl(30.0, Z_TT_TOP - 1, Z_TT_TOP + P["foot_t"] + 1))
+    y = y.cut(cyl_x(8.0, -ai - P["servo_arm_t"] - 1, -ai + 1, -20, Z_TT_TOP + 12))
+    y = y.cut(box(-ai, -14, -24, -16, Z_TT_TOP + P["foot_t"] - 3, Z_TT_TOP + P["foot_t"] + 0.01))
+    # turntable screws, counterbored from the top, clear of the head at rest
+    fx = ai - P["foot_len"] / 2
+    for sx in (-fx, fx):
+        for sy in (-fs, fs):
+            y = y.cut(cyl(P["f_m3"], Z_TT_TOP - 1, Z_TT_TOP + P["foot_t"] + 1, sx, sy))
+            y = y.cut(cyl(6.0, Z_TT_TOP + P["foot_t"] - 3.2, Z_TT_TOP + P["foot_t"] + 1, sx, sy))
+    # MG90S pocket through the servo arm's inner wall (tabs on its outer face)
+    t = P["servo_arm_t"]
     yc = 22.8 / 2 - 5.95
-    a = a.cut(box(-ai - t - 1, -ai + 1, yc - 22.9 / 2, yc + 22.9 / 2, Z_AXIS - 6.25, Z_AXIS + 6.25))
-    for y in (yc - 13.9, yc + 13.9):
-        a = a.cut(cyl_x(1.7, -ai - t - 1, -ai + 1, y, Z_AXIS))
-    return a
+    y = y.cut(box(-ai - t - 1, -ai + 1, yc - 22.9 / 2, yc + 22.9 / 2, Z_AXIS - 6.25, Z_AXIS + 6.25))
+    for sy in (yc - 13.9, yc + 13.9):
+        y = y.cut(cyl_x(1.7, -ai - t - 1, -ai + 1, sy, Z_AXIS))
+    # 608 pocket in the bearing arm's inner wall, lip keeps the outer race
+    y = y.cut(cyl_x(P["f_608"], ai - 1, ai + 7.0, 0, Z_AXIS))
+    y = y.cut(cyl_x(19.0, ai, ai + P["bear_arm_t"] + 1, 0, Z_AXIS))
+    return y
 
 
-def arm_bearing():
-    a = _arm(1)
-    ai, t = P["arm_in"], P["bear_arm_t"]
-    a = a.cut(cyl_x(P["f_608"], ai - 1, ai + 7.0, 0, Z_AXIS))   # 608 pocket, 7 deep
-    a = a.cut(cyl_x(19.0, ai, ai + t + 1, 0, Z_AXIS))           # lip leaves the outer race seated
-    return a
-
-
-def cradle():
-    ci, ct, cd = P["cradle_in"], P["cradle_t"], P["cradle_d"] / 2
-    # round side plates about the tilt axis, joined by the camera platform and a top bar
-    rr = P["cradle_r"]
-    c = cyl_x(2 * rr, -ci - ct, -ci, 0, Z_AXIS)
-    c = c.union(cyl_x(2 * rr, ci, ci + ct, 0, Z_AXIS))
-    c = c.intersect(box(-ci - ct - 1, ci + ct + 1, -cd, cd, Z_AXIS - rr - 1, Z_AXIS + rr + 1))  # flat back for the bed
-    c = c.union(box(-ci - ct, ci + ct, -cd, cd, Z_AXIS - 16, Z_AXIS - 12))  # camera platform
-    c = c.union(box(-ci, ci, -12, 12, Z_AXIS + 19, Z_AXIS + 22))            # top bar over the webcam
-    # bearing-side boss touching only the 608 inner race
-    c = c.union(cyl_x(11.0, ci + ct - 0.01, P["arm_in"], 0, Z_AXIS))
-    c = c.cut(cyl_x(P["f_m8"], ci - 1, P["arm_in"] + 1, 0, Z_AXIS))
-    # servo horn side: hub clearance + two M2 pilots
-    c = c.cut(cyl_x(7.0, -ci - ct - 1, -ci + 1, 0, Z_AXIS))
-    for z in (Z_AXIS - 10, Z_AXIS + 10):
-        c = c.cut(cyl_x(1.7, -ci - ct - 1, -ci + 1, 0, z))
-    # laser holder under the platform, bore along +Y
-    zl = Z_AXIS - 22
-    c = c.union(cyl_y(12.0, -cd, cd, 0, zl))
-    c = c.union(box(-4, 4, -cd, cd, zl, Z_AXIS - 15.99))
-    c = c.cut(cyl_y(P["f_laser"], -cd - 1, cd + 1, 0, zl))
-    c = c.cut(cyl(2.5, zl - 7, zl, 0, 16.75))                       # M3 grub (tapped) from below
-    # 1/4-20 camera screw hole and zip-tie slots
-    c = c.cut(cyl(6.5, Z_AXIS - 17, Z_AXIS - 11))
-    for x in (-40, 40):
-        for y in (-12, 12):
-            c = c.cut(box(x - 1.25, x + 1.25, y - 2.5, y + 2.5, Z_AXIS - 17, Z_AXIS - 11))
+def arm_cover(side):
+    ao, t = P["arm_out"], P["cover_t"]
+    x0 = ao if side > 0 else -ao - t
+    c = profile_yz(ARM_OUT, P["arm_r"], x0, t)
+    for by, bz in COVER_BOSSES:
+        c = c.cut(cyl_x(P["f_m3"], x0 - 1, x0 + t + 1, by, bz))
     return c
 
 
-def table_clamp(xc):
-    w = P["clamp_w"] / 2
-    ztop_plate = Z_TUB_BOT                     # top of base plate tail (-95)
-    z_table = Z_TUB_BOT - P["bp_t"]            # table top (-100)
-    arm = P["clamp_arm"]
-    e = P["table_edge_y"]
-    y_sp0, y_sp1 = e - 33.0, e - 3.0          # spine just past the table edge
-    z_low_top = z_table - P["throat"]          # -138
-    z_low_bot = z_low_top - arm                # -168
-    c = box(xc - w, xc + w, y_sp0, CLAMP_Y_END, ztop_plate, ztop_plate + arm)
-    c = c.union(box(xc - w, xc + w, y_sp0, y_sp1, z_low_bot, ztop_plate + arm))
-    c = c.union(box(xc - w, xc + w, y_sp0, CLAMP_Y_END, z_low_bot, z_low_top))
-    c = c.cut(cyl(8.5, z_low_bot - 1, z_low_top + 1, xc, CLAMP_HOLE_Y))
-    c = c.cut(hexagon(P["f_nut8"], z_low_top - 7.0, z_low_top + 1, xc, CLAMP_HOLE_Y))  # nut pulled down onto the pocket floor
-    return c
+HEAD_OUT = [(-30, -22), (24, -22), (38, -8), (38, 8), (24, 22), (-30, 22)]     # (y, z above axis)
+HEAD_IN = [(-31, -19), (22.76, -19), (35, -6.76), (35, 6.76), (22.76, 19), (-31, 19)]
+HEAD_BOSSES = [(sx * 50.5, sz * 15.5) for sx in (-1, 1) for sz in (-1, 1)]     # (x, z above axis)
+
+
+def prism_x(pts, x0, x1):
+    return (cq.Workplane("YZ").polyline([(y, Z_AXIS + z) for y, z in pts]).close()
+            .extrude(x1 - x0).translate((x0, 0, 0)))
+
+
+def head():
+    """Angular head: wedge front, barrel-style laser shroud on the tilt axis, webcam hood on top."""
+    ci, ct = P["cradle_in"], P["cradle_t"]
+    A = Z_AXIS
+    h = prism_x(HEAD_OUT, -ci - ct, ci + ct)
+    h = h.cut(prism_x(HEAD_IN, -ci, ci))                              # hollow, open at the back
+    for bx, bz in HEAD_BOSSES:                                       # back cover screw bosses
+        h = h.union(cyl_y(8.0, -30, -12, bx, A + bz))
+        h = h.cut(cyl_y(P["f_insert3"], -30.1, -30 + P["insert3_depth"], bx, A + bz))
+    # servo horn side: hub clearance + two M2 pilots; bearing side: boss on the 608 inner race
+    h = h.cut(cyl_x(7.0, -ci - ct - 1, -ci + 1, 0, A))
+    for z in (A - 10, A + 10):
+        h = h.cut(cyl_x(1.7, -ci - ct - 1, -ci + 1, 0, z))
+    h = h.union(cyl_x(11.0, ci + ct - 0.01, P["arm_in"], 0, A))
+    h = h.cut(cyl_x(P["f_m8"], ci - 1, P["arm_in"] + 1, 0, A))
+    # barrel shroud with a muzzle collar; laser module at the tip, leads back into the head
+    h = h.union(cyl_y(18.0, 37, 54, 0, A))
+    h = h.union(cyl_y(21.0, 54, BARREL_END, 0, A))
+    h = h.cut(cyl_y(P["f_laser"], 51, BARREL_END + 1, 0, A))
+    h = h.cut(cyl_y(4.0, 30, 51.5, 0, A))
+    h = h.cut(cyl(2.5, A - 11, A, 0, BARREL_END - 5))                 # M3 grub (tapped) from below
+    # webcam hood on top: open front for the lens, cable slot at the back, 1/4-20 screw from inside
+    # the webcam sinks 8 mm into the head to keep its weight near the tilt axis
+    h = h.union(box(-41, 41, -17, 19, A + 22, A + 47))
+    h = h.cut(box(-38, 38, -15, 20, A + WEBCAM_Z, A + 44))
+    h = h.union(box(-ci, ci, -15, 15, A + WEBCAM_Z - 3, A + WEBCAM_Z))  # webcam shelf, wall to wall
+    h = h.cut(box(-7, 7, -18, -14, A + WEBCAM_Z, A + WEBCAM_Z + 9))
+    h = h.cut(cyl(6.5, A + WEBCAM_Z - 4, A + WEBCAM_Z + 1))
+    return h
+
+
+def head_back():
+    ci, ct, A = P["cradle_in"], P["cradle_t"], Z_AXIS
+    b = box(-ci - ct, ci + ct, -33, -30, A - 22, A + 22)
+    for bx, bz in HEAD_BOSSES:
+        b = b.cut(cyl_y(P["f_m3"], -34, -29, bx, A + bz))
+    b = b.cut(cyl_y(6.0, -34, -29, 0, A - 10))                        # laser leads out to the cable loop
+    return b
 
 
 # ------------------------------------------------------- reference hardware
@@ -409,9 +435,8 @@ def hardware():
     hw["hw_mg90s"] = sv
     hw["hw_608"] = cyl_x(22.0, ai, ai + 7.0, 0, Z_AXIS).cut(cyl_x(8.0, ai - 1, ai + 8, 0, Z_AXIS))
     hw["hw_m8_bolt"] = cyl_x(7.9, P["cradle_in"] - 7.0, ai + P["bear_arm_t"] + 2, 0, Z_AXIS)
-    hw["hw_webcam"] = box(-37.5, 37.5, -15, 15, Z_AXIS - 12, Z_AXIS + 18)
-    hw["hw_laser"] = cyl_y(6.0, P["cradle_d"] / 2 - 10.5, P["cradle_d"] / 2, 0, Z_AXIS - 22)
-    hw["hw_table"] = box(-300, 300, P["table_edge_y"], 300, Z_TUB_BOT - P["bp_t"] - 30, Z_TUB_BOT - P["bp_t"])
+    hw["hw_webcam"] = box(-37.5, 37.5, -15, 15, Z_AXIS + WEBCAM_Z, Z_AXIS + WEBCAM_Z + 30)
+    hw["hw_laser"] = cyl_y(6.0, BARREL_END - 10.5, BARREL_END, 0, Z_AXIS)
     return hw
 
 
@@ -433,16 +458,16 @@ PARTS = [
     Part("pinion", pinion, "PETG, 100% infill, 0.12 mm layers", (), 1, "collar down"),
     Part("pan_gear", pan_gear, "PETG, 100% infill, 0.12 mm layers", (), 1, "flat"),
     Part("turntable", turntable, "PETG, 5 walls, 30% gyroid", (("X", 180),), 1, "plate top on the bed, hub up"),
-    Part("arm_servo", arm_servo, "PETG, 5 walls, 40% gyroid", (("Y", -90),), 1, "outer face on the bed"),
-    Part("arm_bearing", arm_bearing, "PETG, 5 walls, 40% gyroid", (("Y", 90),), 1, "outer face on the bed (608 axis vertical)"),
-    Part("cradle", cradle, "PETG, 4 walls, 30% gyroid", (("X", 90),), 1, "back face on the bed (laser bore vertical)"),
-    Part("table_clamp_L", lambda: table_clamp(-P["clamp_x"]), "PETG, 100% infill", (("Y", 90),), 1, "C profile flat on the bed"),
-    Part("table_clamp_R", lambda: table_clamp(P["clamp_x"]), "PETG, 100% infill", (("Y", 90),), 1, "C profile flat on the bed"),
+    Part("yoke", yoke, "PETG, 4 walls, 30% gyroid", (), 1, "base plate on the bed, arms up (608 and servo pockets bridge)"),
+    Part("servo_cover", lambda: arm_cover(-1), "PETG, 3 walls, 20% gyroid", (("Y", 90),), 1, "flat"),
+    Part("bearing_cover", lambda: arm_cover(1), "PETG, 3 walls, 20% gyroid", (("Y", -90),), 1, "flat"),
+    Part("head", head, "PETG, 4 walls, 25% gyroid", (("X", 90),), 1, "open back on the bed, barrel up"),
+    Part("head_back", head_back, "PETG, 3 walls, 20% gyroid", (("X", 90),), 1, "flat"),
 ]
 
-PAN_GROUP = ["turntable", "pan_gear", "arm_servo", "arm_bearing", "cradle",
+PAN_GROUP = ["turntable", "pan_gear", "yoke", "servo_cover", "bearing_cover", "head", "head_back",
              "hw_mg90s", "hw_608", "hw_m8_bolt", "hw_webcam", "hw_laser"]
-TILT_GROUP = ["cradle", "hw_webcam", "hw_laser", "hw_m8_bolt"]
+TILT_GROUP = ["head", "head_back", "hw_webcam", "hw_laser", "hw_m8_bolt"]
 
 
 def build_all():
@@ -474,8 +499,6 @@ def export_all(out_dir):
         cq.exporters.export(po, os.path.join(out_dir, "stl", f"{p.name}.stl"), tolerance=0.01, angularTolerance=0.1)
         cq.exporters.export(po, os.path.join(out_dir, "3mf", f"{p.name}.3mf"), tolerance=0.01, angularTolerance=0.1)
     for k, shp in hw.items():
-        if k == "hw_table":
-            continue
         asm.add(shp, name=k, color=palette["hw"])
     asm.save(os.path.join(out_dir, "laser_tracker_assembly.step"))
     return parts, hw
