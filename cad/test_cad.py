@@ -175,6 +175,8 @@ def test_fits_and_walls():
         "48 mm motor clears base plate": (L.Z_SHELF_BOT - P["nema_len"]) > L.Z_TUB_BOT,
         "lazy susan ID clears hub": P["sus_id"] >= P["hub_od"] + 4,
         "turntable reaches susan holes (r66 top, r90 bottom inside 152 sq)": P["sus_top_r"] < P["tt"] / 2 and P["sus_bot_r"] / math.sqrt(2) < P["sus"] / 2,
+        "round turntable covers the square susan corners": P["tt"] / 2 > P["sus"] / math.sqrt(2) + 1.0,
+        "susan bottom nuts (7 mm) clear the housing columns": P["col_r"] - P["col_d"] / 2 - (P["sus_bot_r"] + 3.5) > 1.0,
     }
     bad = [k for k, ok in checks.items() if not ok]
     # measured: 608 pocket diameter in the printed part
@@ -240,7 +242,7 @@ def test_assembly_access():
     # 3. clamp M8 nut pocket opens into the throat (nut pulled onto the pocket floor)
     zt = L.Z_TUB_BOT - L.P["bp_t"] - L.P["throat"]
     for nm, xc in (("table_clamp_L", -L.P["clamp_x"]), ("table_clamp_R", L.P["clamp_x"])):
-        nut = L.hexagon(13.0, zt - 6.8, zt, xc, -130)
+        nut = L.hexagon(13.0, zt - 6.8, zt, xc, L.CLAMP_HOLE_Y)
         v = overlap(nut, ALL[nm])
         if not v < TOL_MM3:
             hits.append(f"{nm} nut pocket not open to the throat {v:.1f}")
