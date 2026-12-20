@@ -3,7 +3,7 @@
 1. every part is one valid closed solid
 2. static interference between every pair of bodies (parts + hardware)
 3. pan range of motion: the head turned 0..350 deg against the base
-4. tilt range of motion: the cradle tilted -45..+60 deg against the head
+4. tilt range of motion: the head tilted -30..+60 deg against the head
 5. gear mesh: the pinion and gear turned together over two tooth pitches
 6. print-bed fit on the Bambu A1 in each part's print orientation
 7. fits and wall thickness rules
@@ -93,7 +93,7 @@ def test_tilt_rom():
     fixed = {k: ALL[k] for k in ("turntable", "yoke", "servo_cover", "bearing_cover", "hw_mg90s", "hw_608")}
     hits = []
     ax_o = (0, 0, L.Z_AXIS)
-    for ang in range(-45, 61, 5):
+    for ang in range(-30, 61, 5):
         for mk, mv in moving.items():
             r = rot(mv, ax_o, (1, 0, 0), ang)
             for fk, fv in fixed.items():
@@ -102,7 +102,7 @@ def test_tilt_rom():
                 v = overlap(r, fv)
                 if not (v < TOL_MM3):
                     hits.append(f"{ang} deg: {mk} x {fk} {v:.1f}")
-    assert record("tilt range: head + camera + laser -45..+60 deg in 5 deg steps", not hits,
+    assert record("tilt range: head + camera + laser -30..+60 deg in 5 deg steps", not hits,
                   "; ".join(hits[:6]))
 
 
@@ -236,7 +236,7 @@ def test_assembly_access():
     # 2. yoke screws: hex key straight down with the head level
     fx = L.P["arm_in"] - L.P["foot_len"] / 2
     for sx in (-fx, fx):
-        for sy in (-L.P["foot_screw_y"], L.P["foot_screw_y"]):
+        for sy in L.P["foot_screw_y"]:
             key = L.cyl(6.0, L.Z_TT_TOP + L.P["foot_t"], L.Z_AXIS + 60, sx, sy)
             for nm in ("head", "head_back", "hw_webcam", "hw_mg90s", "yoke"):
                 v = overlap(key, ALL[nm])

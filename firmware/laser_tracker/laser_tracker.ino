@@ -24,7 +24,7 @@ const uint8_t PIN_TILT = 9;                            // via 1k series resistor
 
 const float STEPS_PER_DEG = 200.0 * 16.0 * 4.0 / 360.0; // 1.8 deg motor, 16 usteps, 60:15 gears
 const float PAN_LIMIT = 170.0;                          // cable wrap limit, degrees
-const float TILT_MIN = -45.0, TILT_MAX = 45.0;
+const float TILT_MIN = -30.0, TILT_MAX = 45.0;           // -30: the long barrel shroud clears the base
 const float LASER_MAX_TILT = 0.0;                       // never above level
 const int   TILT_CENTER_US = 1500, TILT_US_PER_DEG = 10; // calibrate; flip sign if reversed
 const int   TILT_SIGN = 1;
