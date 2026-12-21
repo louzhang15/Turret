@@ -242,13 +242,20 @@ def test_assembly_access():
                 v = overlap(key, ALL[nm])
                 if not v < TOL_MM3:
                     hits.append(f"foot screw ({sx:.0f},{sy:.0f}) key x {nm} {v:.1f}")
+    # 3. servo horn screw: 3 mm driver along the tilt axis from the bearing side, through the
+    #    608 and the head's M8 hole, before the M8 bolt and the bearing cover go in
+    drv = L.cyl_x(3.0, -L.P["cradle_in"] - L.P["cradle_t"] + 1, L.P["arm_out"], 0, L.Z_AXIS)
+    for nm in ("head", "yoke", "hw_608"):
+        v = overlap(drv, ALL[nm])
+        if not v < TOL_MM3:
+            hits.append(f"horn screw driver x {nm} {v:.1f}")
     # 4. bracket deck screws reachable from above (outside the lazy susan)
     for x in (-15, 15):
         key = L.cyl(6.0, 0, 40, x, L.BRACKET_SCREW_Y)
         v = overlap(key, ALL["hw_lazy_susan"])
         if not v < TOL_MM3:
             hits.append(f"bracket screw under lazy susan {v:.1f}")
-    assert record("assembly access: susan screws, yoke screws, bracket screws", not hits, "; ".join(hits))
+    assert record("assembly access: susan screws, yoke screws, horn screw, bracket screws", not hits, "; ".join(hits))
 
 
 ALL_TESTS = [test_assembly_access, test_solids, test_static_interference, test_pan_rom, test_tilt_rom, test_gear_mesh,

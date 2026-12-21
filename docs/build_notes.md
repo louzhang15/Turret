@@ -1,37 +1,36 @@
-# Build notes: laser-dot tracker v1
+# Build notes: laser-dot tracker v3 (turret look)
 
-## Print list (Bambu Lab A1, 0.4 mm nozzle, PETG)
-Printed sizes are in print orientation. The 3MF and STL files are already laid this way.
+## Print list (Bambu Lab A1, 0.4 mm nozzle, black PETG or PLA)
+Sizes are in print orientation. The 3MF and STL files are already laid this way.
 
 | Part | Size, mm | Settings | Orientation |
 |---|---|---|---|
-| base_plate | 180 x 240 x 13 | 4 walls, 25% gyroid | flat, bosses up |
-| pan_housing | 180 x 180 x 95 | 4 walls, 20% gyroid | deck on the bed |
+| base_plate | 220 x 220 x 13 | 4 walls, 25% gyroid | flat, bosses up |
+| pan_housing | 220 x 220 x 95 | 4 walls, 20% gyroid | deck on the bed |
 | motor_bracket | 50 x 74 x 36 | 5 walls, 40% gyroid | shelf on the bed |
 | pinion | 18 x 18 x 18 | 100%, 0.12 mm layers | collar down |
 | pan_gear | 62 x 62 x 8 | 100%, 0.12 mm layers | flat |
-| turntable | 152 x 152 x 33 | 5 walls, 30% gyroid | plate on the bed, hub up |
-| arm_servo | 80 x 70 x 22 | 5 walls, 40% gyroid | outer face on the bed |
-| arm_bearing | 80 x 70 x 24 | 5 walls, 40% gyroid | outer face on the bed |
-| cradle | 123 x 50 x 44 | 4 walls, 30% gyroid | back face on the bed |
-| table_clamp_L, _R | 103 x 70 x 25 | 100% infill | C profile on the bed |
+| turntable | 220 x 220 x 33 | 5 walls, 30% gyroid | plate on the bed, hub up |
+| yoke | 183 x 93 x 118 | 5 walls, 30% gyroid | foot on the bed |
+| servo_cover, bearing_cover | 118 x 90 x 3 | 100% | flat |
+| head | 123 x 69 x 184 | 4 walls, 20% gyroid | back on the bed, barrel up |
+| head_back | 118 x 44 x 3 | 100% | flat |
 
-- About 1.3 kg of PETG in total. The housing alone is about 430 g.
 - Turn on elephant foot compensation (0.15 mm) for the two gears.
-- No part needs supports. The largest bridges are 6 to 7 mm hole roofs.
+- No part needs supports.
 - Print a tolerance coupon first, and change the matching `f_*` value in `P` if a fit is off:
   - 608 bore at 21.95, 22.05, 22.10, 22.15 and 22.20
   - D-shaft at 5.05, 5.15 and 5.25 with a 4.65 flat
   - insert holes at 3.9, 4.0 and 4.1
   - laser bore at 6.1, 6.2 and 6.3
-  - M8 nut trap at 13.1, 13.3 and 13.5
 
 ## Hardware
 - NEMA17, 40 or 48 mm long, 5 mm D shaft at least 22 mm long. TMC2209 module with a heatsink.
 - MG90S metal gear servo with its round horn. Measure the tab top to horn face. The model assumes 13 mm (`servo_horn_h`); a different value changes `servo_arm_t`.
 - 6 in (152 mm) square lazy susan bearing, about 8 mm thick. Measure its hole positions and set `sus_bot_r`, `sus_top_r` and `sus_access`. Defaults: bottom ring holes on the diagonals at r 90, top ring holes on the axes at r 66.
 - 608ZZ bearing, M8 x 35 bolt, nylock nut, M8 washer, plus an 8.2 x 12 x 1 shim so the washer only touches the inner race.
-- M8 x 60 bolt and nut for each clamp, with a printed or rubber pad on the tip.
+- Four 12 mm stick-on rubber feet (the base plate has recesses for them). No table clamps.
+- A few 2.5 mm zip ties and JST-XH 2.54 mm headers and plugs (2, 3 and 4 pin) for every lead at the board.
 - 650 nm 6 mm laser module, sold as under 1 mW. Measure it, because many "<1 mW" modules are 3 to 5 mW. Or use a 5 mm LED in a printed sleeve.
 - 6 x 3 mm disc magnet and an SS441A or A1120 hall sensor (A3144 is discontinued).
 - Heat-set inserts: about 18 x M3 (5.7 long) and 4 x M4 for the turntable.
@@ -39,19 +38,35 @@ Printed sizes are in print orientation. The 3MF and STL files are already laid t
 - Arduino Nano, 12 V 2 A adapter, 5.5 x 2.1 panel jack, T2A fuse, SS34 reverse diode, rocker switch, toggle for laser arm, LM2596 or MP1584 buck set to 5.0 V, 2N7000, 470 to 1000 uF caps, 90 x 70 perfboard.
 
 ## Assembly order
-1. Press inserts: housing column bottoms, bracket top, turntable (hub bottom, arm feet, M4 underside), base plate bosses.
+1. Press inserts: housing column bottoms, bracket top, turntable (hub bottom, yoke feet, M4 underside), base plate bosses, yoke cover bosses, head back bosses.
 2. Bolt the motor to the bracket shelf. Push the pinion on the shaft with the grub on the D flat, 11 mm above the motor face, and tighten it.
 3. Put the bracket in the housing. Screw it up through the deck slots, loosely for now.
 4. Bolt the lazy susan bottom ring to the deck (M4 bolts from below).
-5. Drop the turntable hub through the bearing. Screw the top ring to the turntable through the deck access hole, turning the head to reach each screw.
+5. Drop the turntable hub through the bearing. Screw the top ring to the turntable through the deck access hole, turning the turntable to reach each screw.
 6. From below, bolt the gear to the hub (3 x M3). Slide the bracket along its deck slots until the gears mesh with a hint of play, then tighten. Glue the magnet in the gear pocket and the hall sensor on the bracket boss.
-7. Press the 608 into the bearing arm. Screw the servo into the servo arm from outside, then screw both arms to the turntable.
-8. Centre the servo (1500 us), fix the horn to the cradle, and bolt the other side with the M8, shim and nut.
-9. Fit the laser (grub screw from below) and the webcam (1/4 in screw or zip ties). Run its USB and the servo and laser leads down the hub bore with a loop of slack.
-10. Wire the board on the base plate, then screw the housing onto the plate (4 x M3 from below).
-11. Clamp to the table: the plate tail sits on the table edge, and the clamps squeeze the tail and table together.
+7. Screw the yoke onto the turntable (4 x M3 through its feet).
+8. Fit the servo in the left arm cavity, lead down the groove and through the 8 mm hole. Press the 608 into the right arm.
+9. Fit the laser in the barrel tip (grub screw from below), lead down the 4 mm channel. Fit the webcam in the sight box.
+10. Centre the servo (1500 us), put the head on the horn, and drive the horn screw with a long 3 mm driver through the 608 and the M8 hole. Then fit the M8 bolt, shim and nut.
+11. Run the laser lead out through the head back cover hole, and the webcam USB out of the sight box. Gather the three cables at the yoke floor with a zip tie through the anchor slots, leave a slack twist loop, and feed them down the hub bore.
+12. Screw on the arm covers (3 x M3 each) and the head back cover (4 x M3).
+13. Wire the board on the base plate with a JST-XH header for every lead. Pass the webcam USB and the Nano USB out of the back slot (22 x 14 mm). Screw the housing onto the plate (4 x M3 from below) and stick on the feet.
 
-Maintenance: the base plate comes off with 4 screws. Lift the housing off with the motor and gears still in it, and the electronics stay on the plate. The arms, cradle, servo and laser all come off with screws.
+## Connections and service access
+Only three cables cross the pan joint: servo lead, laser lead and webcam USB. They go through the yoke's 30 mm centre hole and the 26 mm hub bore, with a twist loop under the hub that allows about +/-170 deg of pan.
+
+| Part | Plug at the board | Route | To reach it |
+|---|---|---|---|
+| Laser | JST-XH 2 | barrel channel, head back cover hole, yoke hole, hub | head back cover, 4 x M3; grub screw under the tip |
+| Webcam | its own USB lead to the laptop | sight box back, yoke hole, hub, back slot | unplug at the laptop |
+| MG90S tilt servo | JST-XH 3 | arm groove, 8 mm hole, yoke hole, hub | left arm cover, 3 x M3 |
+| NEMA17 | JST-XH 4 | inside the puck | lift the housing (4 x M3 under the plate) |
+| Hall sensor | JST-XH 3 | inside the puck | lift the housing |
+| 12 V jack, power and arm switches | JST-XH | back wall | lift the housing |
+| Status LED | JST-XH 2 | front wall | lift the housing |
+| Nano USB | USB lead | back slot | always open |
+
+Lifting the housing takes the motor and gears with it; the board stays on the base plate.
 
 ## Wiring
 - 12 V jack, then the SS34 diode, the T2A fuse and the rocker switch.
@@ -73,7 +88,7 @@ Maintenance: the base plate comes off with 4 screws. Lift the housing off with t
 - The firmware turns the laser off when:
   - commands stop for 200 ms,
   - it has been on for 2 s (then a 0.5 s pause),
-  - the beam points above level,
+  - the beam points above level (tilt above 0 deg; the tilt range is -30 to +60 deg),
   - homing has not finished.
 - The laptop asks for the laser only when the target is centred and no person is in the frame.
 - The arm toggle cuts the laser power in hardware.
@@ -82,19 +97,13 @@ Maintenance: the base plate comes off with 4 screws. Lift the housing off with t
 ## CAD checks (`cad/test_cad.py`)
 All 11 checks pass:
 - Every part is one valid solid.
-- No overlaps among 20 bodies (190 pairs).
-- Pan range 0 to 350 deg and tilt range -45 to +60 deg are clear.
+- No overlaps between the printed parts and the hardware stand-ins.
+- Pan range 0 to 350 deg and tilt range -30 to +60 deg are clear (the long barrel clears the base).
 - The gears mesh through 2 tooth pitches at a 37.80 mm centre distance.
 - Every part fits the A1 bed and has a flat first layer.
-- 21 fit and wall rules hold.
+- Fit and wall rules hold.
 - A USB-A plug and the leads pass through the hub.
-- Fastener tool access works.
-- Tilt holding torque gives a factor of 3.2 on the MG90S.
-
-Two independent reviews checked the exported files:
-- Every STL is watertight.
-- STL and STEP volumes agree within 0.02%.
-- The assembly STEP has no overlaps.
-- No part needs supports.
+- Tool access: foot screws, cover screws, and a 3 mm driver to the servo horn screw through the 608.
+- Tilt holding torque gives a factor of 1.7 on the MG90S (head 276 g, balance point 18.9 mm off the axis). A stronger servo or a counterweight is the first upgrade.
 
 The firmware and the host script are not compiled or run yet. Calibrate the pan and tilt directions and the servo microseconds per degree on the first power-up.

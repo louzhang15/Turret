@@ -205,7 +205,7 @@ def pan_housing():
     # back wall (-Y, table side): DC jack, power switch, laser arm switch, USB slot, vents
     for x in (50, 30, -30):
         t = t.cut(cyl_y(12.0, -r - 2, -90, x, -60))
-    t = t.cut(box(-56, -42, -r - 2, -85, -88, -76))
+    t = t.cut(box(-60, -38, -r - 2, -85, -89, -75))   # cable slot: webcam USB-A plug (16 x 8) and the Nano USB lead
     for i in range(5):
         x = -12 + 6 * i
         t = t.cut(box(x - 1.5, x + 1.5, -r - 2, -100, -80, -45))
@@ -360,6 +360,10 @@ def yoke():
     y = y.cut(cyl(30.0, Z_TT_TOP - 1, Z_TT_TOP + P["foot_t"] + 1))
     y = y.cut(cyl_x(8.0, -ai - P["servo_arm_t"] - 1, -ai + 1, -20, Z_TT_TOP + 12))
     y = y.cut(box(-ai, -14, -24, -16, Z_TT_TOP + P["foot_t"] - 3, Z_TT_TOP + P["foot_t"] + 0.01))
+    # zip-tie anchor behind the head for the moving cable loop (two slots joined by a tunnel underneath)
+    for zx in (-9, 9):
+        y = y.cut(box(zx - 2, zx + 2, -27, -23, Z_TT_TOP - 1, Z_TT_TOP + P["foot_t"] + 1))
+    y = y.cut(box(-9, 9, -27, -23, Z_TT_TOP - 0.01, Z_TT_TOP + 2))
     # turntable screws, counterbored from the top, clear of the head at rest
     fx = ai - P["foot_len"] / 2
     for sx in (-fx, fx):
