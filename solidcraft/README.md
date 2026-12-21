@@ -1,6 +1,6 @@
 # SolidCraft model
 
-`laser_tracker_v4_tag.sc` is the current model: the v4 parts from `cad/laser_tracker.py` and `cad/tag_badge.py`, imported into SolidCraft as STEP and given real colours (black PETG prints, steel hardware, blue MG90S, green badge board, red hit LED). It shows the turret with the IR laser-tag tip fitted, the spare visible-laser tip beside it, and one tag badge.
+`laser_tracker_v4_tag.sc` is the current model: the v4 parts from `cad/laser_tracker.py` and `cad/tag_badge.py`, imported into SolidCraft as STEP and coloured as a two-tone scheme: gunmetal base and yoke, dark head and turntable, orange arm covers, tips and badge lid, plus steel hardware, a blue MG90S and a red hit LED. All black also works; the orange parts need a second filament or paint. It shows the turret with the IR laser-tag tip fitted, the spare visible-laser tip beside it, and one tag badge.
 
 `laser_tracker_v3.*` (built live in SolidCraft) and `laser_tracker_v1.*` are earlier versions, kept for reference.
 
