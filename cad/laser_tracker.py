@@ -46,7 +46,7 @@ P = dict(
     cradle_in=55.0, cradle_t=4.0, cradle_d=44.0, cradle_r=25.0,
     # fits
     f_608=22.10, f_m3=3.4, f_insert3=4.0, insert3_depth=7.0, tt_insert_depth=6.0,
-    f_insert4=5.6, f_m8=8.4, f_laser=6.2, f_shaft=5.15, shaft_flat=4.65,
+    f_insert4=5.6, f_m8=8.4, f_laser=6.2, f_tip=16.4, tip_flat=6.4, f_shaft=5.15, shaft_flat=4.65,
     f_nut3=5.7, f_nut8=13.3,
     # clamp
     clamp_w=25.0, clamp_x=60.0, throat=38.0, clamp_arm=30.0,
@@ -69,6 +69,7 @@ CD = P["m"] * (P["z_gear"] + P["z_pinion"]) / 2 + P["backlash_cd"]  # 37.65
 MOTOR_XY = (0.0, -CD)
 BRACKET_SCREW_Y = -81.5
 BARREL_END = 150.0     # barrel tip, mm forward of the tilt axis
+TIP_Y0 = BARREL_END - 14.0   # back of the swappable emitter tip
 WEBCAM_Z = 14.0        # webcam underside above the tilt axis
 COL_XY = [(P["col_r"] * math.cos(math.radians(45 + 90 * k)),
            P["col_r"] * math.sin(math.radians(45 + 90 * k))) for k in range(4)]
@@ -216,7 +217,21 @@ def pan_housing():
         t = t.union(cq.Workplane().add(cq.Solid.makeCylinder(2.5, 2.0, d * (r - 0.5) + cq.Vector(0, 0, -14), d)))
     # front: laser-armed status light
     t = t.cut(cyl_y(5.2, 100, r + 2, 0, -15))
-    return t
+    # lower tier: vertical flutes all round, except behind the back panel and the nameplate
+    for k in range(36):
+        a = 10.0 * k + 5.0
+        if 200 < a < 340 or 72 < a < 108:
+            continue
+        ar = math.radians(a)
+        fl = box(-1.0, 1.0, r - 1.0, r + 2, -86, -42).rotate((0, 0, 0), (0, 0, 1), a - 90)
+        t = t.cut(fl)
+    # front nameplate on the lower tier: raised plate, engraved name
+    plate = (cq.Workplane("XZ").rect(64, 16).extrude(-3.0).edges("|Y").fillet(3.0)
+             .translate((0, r - 1.5, -60)))
+    plate = plate.intersect(cyl(2 * r + 2, -70, -50))
+    t = t.union(plate)
+    txt = cq.Workplane("XZ").text("LT-1  SENTRY", 7.0, -0.8, kind="bold").translate((0, r + 1.5 + 0.01, -60))
+    return t.cut(txt)
 
 
 def motor_bracket():
@@ -295,6 +310,12 @@ def turntable():
         a = math.radians(90 * k)
         t = t.cut(cyl(P["f_insert4"], Z_TT_BOT - 1, Z_TT_BOT + 6,
                       P["sus_top_r"] * math.cos(a), P["sus_top_r"] * math.sin(a)))
+    # skirt over the 8 mm gap to the housing, hides the lazy susan
+    t = t.union(cyl(P["tt"], 2.0, Z_TT_BOT + 0.01).cut(cyl(P["tt"] - 2.8, 1.0, Z_TT_BOT + 1)))
+    # styling: round lightening pockets on the visible rim, 1.5 mm deep
+    for adeg in (45, 90, 135, 225, 270, 315):
+        a = math.radians(adeg)
+        t = t.cut(cyl(14.0, Z_TT_TOP - 1.5, Z_TT_TOP + 1, 88 * math.cos(a), 88 * math.sin(a)))
     # arm feet inserts from the top
     fx = P["arm_in"] - P["foot_len"] / 2
     for x in (-fx, fx):
@@ -388,7 +409,14 @@ def arm_cover(side):
     c = profile_yz(ARM_OUT, P["arm_r"], x0, t)
     for by, bz in COVER_BOSSES:
         c = c.cut(cyl_x(P["f_m3"], x0 - 1, x0 + t + 1, by, bz))
-    return c
+    # styling: lightening-pocket look on the outer face (1.2 mm deep) and a ring around the pivot
+    xo = x0 + t if side > 0 else x0
+    p0, p1 = sorted((xo, xo - side * 1.2))
+    pocket = (cq.Workplane("YZ").polyline([(-33, 34), (33, 34), (24, 70), (-24, 70)]).close()
+              .extrude(p1 - p0 + 0.02).translate((p0 - 0.01, 0, 0)).edges("|X").fillet(4.0))
+    c = c.cut(pocket)
+    ring = cyl_x(40.0, p0 - 0.01, p1 + 0.01, 0, Z_AXIS).cut(cyl_x(36.0, p0 - 1, p1 + 1, 0, Z_AXIS))
+    return c.cut(ring)
 
 
 HEAD_OUT = [(-34, -22), (22, -22), (36, -10), (38, 4), (26, 22), (-34, 22)]     # (y, z above axis), armoured wedge
@@ -407,7 +435,7 @@ def head():
     """Armoured head: wedge glacis, mantlet and a long ribbed barrel shroud around the laser, webcam sight box on top."""
     ci, ct = P["cradle_in"], P["cradle_t"]
     A = Z_AXIS
-    h = prism_x(HEAD_OUT, -ci - ct, ci + ct)
+    h = prism_x(HEAD_OUT, -ci - ct, ci + ct).edges("|X").chamfer(2.0).faces("<X or >X").edges().chamfer(1.5)
     h = h.cut(prism_x(HEAD_IN, -ci, ci))                              # hollow, open at the back
     for bx, bz in HEAD_BOSSES:                                       # back cover screw bosses
         h = h.union(cyl_y(8.0, -34, -16, bx, A + bz))
@@ -423,10 +451,13 @@ def head():
     h = h.union(cyl_y(16.0, 45.99, BARREL_END, 0, A))
     for y0 in BARREL_RIBS:
         h = h.union(cyl_y(20.0, y0, y0 + 6, 0, A))
-    h = h.union(cyl_y(22.0, BARREL_END - 14, BARREL_END, 0, A))
-    h = h.cut(cyl_y(P["f_laser"], BARREL_END - 11, BARREL_END + 1, 0, A))
-    h = h.cut(cyl_y(4.0, 30, BARREL_END - 10.5, 0, A))
-    h = h.cut(cyl(2.5, A - 12, A, 0, BARREL_END - 5))                # M3 grub (tapped) from below
+    h = h.union(cyl_y(22.0, BARREL_END - 22, BARREL_END, 0, A))
+    # muzzle socket for the swappable emitter tip: D-shaped (flat on top) so the tip only goes in one way,
+    # 3-pin female header at the bottom of the socket, harness down a 4 mm channel to the head
+    h = h.cut(tip_plug(P["f_tip"], TIP_Y0 - 0.2, BARREL_END + 1, P["tip_flat"] + 0.2))
+    h = h.cut(box(-4.2, 4.2, TIP_Y0 - 9, TIP_Y0 + 0.01, A - 1.7, A + 1.7))   # female header 7.6 x 2.5 x 8.5
+    h = h.cut(cyl_y(4.0, 30, TIP_Y0 - 8.9, 0, A))
+    h = h.cut(cyl(2.5, A - 12, A, 0, BARREL_END - 7))                # M3 grub (tapped) from below holds the tip
     # bolt heads along the upper glacis
     gy, gz = (38 + 26) / 2, (4 + 22) / 2
     n = (18 / math.hypot(18, 12), 12 / math.hypot(18, 12))            # outward normal of the upper glacis
@@ -435,12 +466,55 @@ def head():
         h = h.union(cq.Workplane().add(cq.Solid.makeCylinder(2.0, 2.0, base, cq.Vector(0, n[0], n[1]))))
     # webcam sight box on top: open front for the lens, cable slot at the back, 1/4-20 screw from inside
     wy0, wy1 = WEBCAM_Y - 15, WEBCAM_Y + 15
-    h = h.union(box(-41, 41, wy0 - 2, wy1 + 4, A + 22, A + 47))
+    h = h.union(box(-41, 41, wy0 - 2, wy1 + 4, A + 22, A + 47).edges("|Y or |X").chamfer(1.5))
     h = h.cut(box(-38, 38, wy0, wy1 + 5, A + WEBCAM_Z, A + 44))
     h = h.union(box(-ci, ci, wy0, wy1, A + WEBCAM_Z - 3, A + WEBCAM_Z))  # webcam shelf, wall to wall
     h = h.cut(box(-7, 7, wy0 - 3, wy0 + 1, A + WEBCAM_Z, A + WEBCAM_Z + 9))
     h = h.cut(cyl(6.5, A + WEBCAM_Z - 4, A + WEBCAM_Z + 1, 0, WEBCAM_Y))
     return h
+
+
+def tip_plug(d, y0, y1, flat):
+    """D-shaped plug along +Y on the tilt axis, flat at z = axis + flat."""
+    return cyl_y(d, y0, y1, 0, Z_AXIS).intersect(box(-d, d, y0 - 1, y1 + 1, Z_AXIS - d, Z_AXIS + flat))
+
+
+def tip_common(front):
+    """Plug that slides into the muzzle socket plus a 22 mm muzzle face; male pins face the socket header."""
+    A = Z_AXIS
+    t = tip_plug(16.0, TIP_Y0, BARREL_END + 0.01, P["tip_flat"])
+    t = t.union(cyl_y(22.0, BARREL_END, BARREL_END + 6, 0, A))
+    t = t.union(front)
+    t = t.cut(box(-4.0, 4.0, TIP_Y0 - 0.1, TIP_Y0 + 6, A - 1.4, A + 1.4))      # male header spacer, pins out the back
+    t = t.cut(cyl_y(9.0, TIP_Y0 + 5.9, BARREL_END + 0.5, 0, A))                # cavity: resistors and joints
+    t = t.cut(box(-1.5, 1.5, BARREL_END - 9, BARREL_END - 5, A - 8.5, A - 6.5))  # grub screw flat
+    return t
+
+
+def tip_laser():
+    """Visible Class 2 laser tip: ported muzzle brake, 6 mm module glued in its bore."""
+    A, y0 = Z_AXIS, BARREL_END + 6
+    f = cyl_y(20.0, y0 - 0.01, y0 + 8, 0, A)
+    t = tip_common(f)
+    t = t.cut(cyl_y(P["f_laser"], BARREL_END + 0.4, y0 + 8.1, 0, A))
+    for sx in (-1, 1):                                                       # side ports
+        x0, x1 = sorted((sx * 4.5, sx * 11))
+        t = t.cut(box(x0, x1, y0 + 1.5, y0 + 6, A - 2.5, A + 2.5))
+    return t.faces(">Y").edges().chamfer(1.0)
+
+
+def tip_ir():
+    """IR laser-tag tip: 5 mm 940 nm LED in a printed collimating sleeve under a flared hood."""
+    A, y0 = Z_AXIS, BARREL_END + 6
+    cone = cq.Workplane().add(cq.Solid.makeCone(10.0, 8.0, 12.0, cq.Vector(0, y0 - 0.01, A), cq.Vector(0, 1, 0)))
+    t = tip_common(cone)
+    for k in range(6):                                                       # hood flutes
+        a = math.radians(30 + 60 * k)
+        t = t.cut(cq.Workplane().add(cq.Solid.makeCylinder(1.2, 10.0, cq.Vector(9.6 * math.cos(a), y0 + 3, A + 9.6 * math.sin(a)),
+                                                            cq.Vector(0, 1, 0))))
+    t = t.cut(cyl_y(6.1, BARREL_END - 0.2, BARREL_END + 1.2, 0, A))           # LED flange 5.8
+    t = t.cut(cyl_y(5.15, BARREL_END + 1.0, y0 + 12.1, 0, A))                # LED body + sleeve to the aperture
+    return t.faces(">Y").edges().chamfer(0.6)
 
 
 def head_back():
@@ -478,7 +552,9 @@ def hardware():
     hw["hw_608"] = cyl_x(22.0, ai, ai + 7.0, 0, Z_AXIS).cut(cyl_x(8.0, ai - 1, ai + 8, 0, Z_AXIS))
     hw["hw_m8_bolt"] = cyl_x(7.9, P["cradle_in"] - 7.0, ai + P["bear_arm_t"] + 2, 0, Z_AXIS)
     hw["hw_webcam"] = box(-37.5, 37.5, WEBCAM_Y - 15, WEBCAM_Y + 15, Z_AXIS + WEBCAM_Z, Z_AXIS + WEBCAM_Z + 30)
-    hw["hw_laser"] = cyl_y(6.0, BARREL_END - 10.5, BARREL_END, 0, Z_AXIS)
+    hw["hw_ir_led"] = cyl_y(5.0, BARREL_END + 1.2, BARREL_END + 9.8, 0, Z_AXIS).union(
+        cyl_y(5.8, BARREL_END + 0.2, BARREL_END + 1.2, 0, Z_AXIS))
+    hw["hw_tip_socket"] = box(-3.8, 3.8, TIP_Y0 - 8.5, TIP_Y0, Z_AXIS - 1.25, Z_AXIS + 1.25)
     return hw
 
 
@@ -491,6 +567,7 @@ class Part:
     orient: tuple  # (axis, angle_deg) rotations applied in order for printing
     qty: int = 1
     note: str = ""
+    fitted: bool = True   # False: a spare that swaps with a fitted part (kept out of the assembly checks)
 
 
 PARTS = [
@@ -505,16 +582,22 @@ PARTS = [
     Part("bearing_cover", lambda: arm_cover(1), "PETG, 3 walls, 20% gyroid", (("Y", -90),), 1, "flat"),
     Part("head", head, "PETG, 4 walls, 25% gyroid", (("X", 90),), 1, "open back on the bed, barrel up"),
     Part("head_back", head_back, "PETG, 3 walls, 20% gyroid", (("X", 90),), 1, "flat"),
+    Part("tip_ir", tip_ir, "PETG, 100% infill, 0.12 mm layers", (("X", -90),), 1, "plug end on the bed"),
+    Part("tip_laser", tip_laser, "PETG, 100% infill, 0.12 mm layers", (("X", -90),), 1, "plug end on the bed", fitted=False),
 ]
 
 PAN_GROUP = ["turntable", "pan_gear", "yoke", "servo_cover", "bearing_cover", "head", "head_back",
-             "hw_mg90s", "hw_608", "hw_m8_bolt", "hw_webcam", "hw_laser"]
-TILT_GROUP = ["head", "head_back", "hw_webcam", "hw_laser", "hw_m8_bolt"]
+             "hw_mg90s", "hw_608", "hw_m8_bolt", "hw_webcam", "hw_ir_led", "hw_tip_socket", "tip_ir"]
+TILT_GROUP = ["head", "head_back", "hw_webcam", "hw_ir_led", "hw_tip_socket", "tip_ir", "hw_m8_bolt"]
 
 
 def build_all():
-    parts = {p.name: p.build() for p in PARTS}
+    parts = {p.name: p.build() for p in PARTS if p.fitted}
     return parts, hardware()
+
+
+def build_spares():
+    return {p.name: p.build() for p in PARTS if not p.fitted}
 
 
 def print_oriented(shape: cq.Workplane, orient) -> cq.Workplane:
@@ -529,13 +612,15 @@ def print_oriented(shape: cq.Workplane, orient) -> cq.Workplane:
 def export_all(out_dir):
     import os
     parts, hw = build_all()
+    spares = build_spares()
     for sub in ("step", "stl", "3mf"):
         os.makedirs(os.path.join(out_dir, sub), exist_ok=True)
     asm = cq.Assembly(name="laser_tracker")
     palette = {"hw": cq.Color(0.55, 0.55, 0.6)}
     for p in PARTS:
-        shp = parts[p.name]
-        asm.add(shp, name=p.name, color=cq.Color(0.95, 0.55, 0.15))
+        shp = parts[p.name] if p.fitted else spares[p.name]
+        if p.fitted:
+            asm.add(shp, name=p.name, color=cq.Color(0.95, 0.55, 0.15))
         po = print_oriented(shp, p.orient)
         cq.exporters.export(po, os.path.join(out_dir, "step", f"{p.name}.step"))
         cq.exporters.export(po, os.path.join(out_dir, "stl", f"{p.name}.stl"), tolerance=0.01, angularTolerance=0.1)
