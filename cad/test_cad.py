@@ -24,7 +24,9 @@ TOL_MM3 = 0.5   # overlap below this counts as touching
 BED = 256.0
 
 _parts, _hw = L.build_all()
+_spares = L.build_spares()
 ALL = {**_parts, **_hw}
+PRINTED = {**_parts, **_spares}
 RESULTS: list[tuple[str, bool, str]] = []
 
 
@@ -130,7 +132,7 @@ def test_gear_mesh():
 def test_bed_fit():
     bad, sizes = [], []
     for p in L.PARTS:
-        po = L.print_oriented(_parts[p.name], p.orient)
+        po = L.print_oriented(PRINTED[p.name], p.orient)
         bb = po.val().BoundingBox()
         dims = (bb.xlen, bb.ylen, bb.zlen)
         sizes.append(f"{p.name} {dims[0]:.0f}x{dims[1]:.0f}x{dims[2]:.0f}")
@@ -144,14 +146,15 @@ def test_first_layer():
     """The face on the bed must be a real flat area, not an edge or a point."""
     bad = []
     for p in L.PARTS:
-        po = L.print_oriented(_parts[p.name], p.orient)
+        po = L.print_oriented(PRINTED[p.name], p.orient)
         bb = po.val().BoundingBox()
         # measured: cross-section 0.2 mm above the bed (an edge or a tangent curve gives ~0)
         layer = po.val().intersect(cq.Solid.makeBox(1000, 1000, 0.2, cq.Vector(-500, -500, bb.zmin)))
         area = layer.Volume() / 0.2
-        if area < min(300.0, 0.5 * bb.xlen * bb.ylen):
+        need = min(300.0, 0.5 * bb.xlen * bb.ylen) if bb.xlen * bb.ylen > 900 else 120.0   # small tips: brim
+        if area < need:
             bad.append(f"{p.name} {area:.0f} mm2")
-    assert record("first layer: bed contact >= 300 mm2 or half the footprint for each part", not bad, "; ".join(bad))
+    assert record("first layer: bed contact >= 300 mm2 or half the footprint (120 mm2 + brim for parts under 30 mm)", not bad, "; ".join(bad))
 
 
 def test_fits_and_walls():
@@ -206,9 +209,11 @@ def test_tilt_balance():
     # masses (g) at their centres: PETG ~1.27 g/cm3 at ~60% effective fill
     rho = 1.27e-3 * 0.6
     items = [(nm, ALL[nm].val().Volume() * rho, ALL[nm].val().Center()) for nm in ("head", "head_back")]
+    tip = ALL["tip_ir"].val()
+    items.append(("tip", tip.Volume() * 1.27e-3, tip.Center()))                 # printed solid
     items += [
              ("webcam", 160.0, ALL["hw_webcam"].val().Center()),
-             ("laser", 3.0, ALL["hw_laser"].val().Center())]
+             ("emitter", 3.0, ALL["hw_ir_led"].val().Center())]
     m = sum(i[1] for i in items)
     cy = sum(i[1] * i[2].y for i in items) / m
     cz = sum(i[1] * i[2].z for i in items) / m
@@ -218,6 +223,48 @@ def test_tilt_balance():
     sf = 1.8 / worst
     assert record("tilt balance: worst-case torque vs MG90S 1.8 kg.cm at 4.8 V", sf >= 1.5,
                   f"head {m:.0f} g, CoG {off:.1f} mm off axis, hold {hold:.2f} kg.cm, worst {worst:.2f}, factor {sf:.1f}")
+
+
+def test_tip_swap():
+    """Both emitter tips fit the same muzzle socket and clear the base through the full tilt range."""
+    hits = []
+    las = _spares["tip_laser"]
+    for nm in ("head", "hw_tip_socket"):
+        v = overlap(las, ALL[nm])
+        if not v < TOL_MM3:
+            hits.append(f"tip_laser x {nm} {v:.1f}")
+    fixed = {k: ALL[k] for k in ("turntable", "yoke", "servo_cover", "bearing_cover", "pan_housing")}
+    for ang in range(-30, 61, 5):
+        r = rot(las, (0, 0, L.Z_AXIS), (1, 0, 0), ang)
+        for fk, fv in fixed.items():
+            v = overlap(r, fv)
+            if not v < TOL_MM3:
+                hits.append(f"{ang} deg: tip_laser x {fk} {v:.1f}")
+    # the tip plug must fill the socket: same D shape, 0.2 mm clearance
+    gap = (L.P["f_tip"] - 16.0) / 2
+    if not 0.1 <= gap <= 0.3:
+        hits.append(f"socket clearance {gap:.2f}")
+    assert record("tip swap: laser tip fits the IR tip's socket and clears -30..+60 deg tilt", not hits, "; ".join(hits[:6]))
+
+
+def test_badge():
+    """Tag badge: valid solids, parts and electronics do not overlap, both parts print flat on the A1."""
+    import tag_badge as T
+    parts, hw = T.build_badge()
+    allb = {**parts, **hw}
+    bad = [f"{k} not one valid solid" for k, v in allb.items() if len(v.solids().vals()) != 1 or not v.val().isValid()]
+    for a, b in itertools.combinations(allb, 2):
+        v = overlap(allb[a], allb[b])
+        if not v < TOL_MM3:
+            bad.append(f"{a} x {b} {v:.1f}")
+    for k, (_, orient, _) in T.BADGE_PARTS.items():
+        po = L.print_oriented(parts[k], orient)
+        bb = po.val().BoundingBox()
+        layer = po.val().intersect(cq.Solid.makeBox(1000, 1000, 0.2, cq.Vector(-500, -500, bb.zmin))).Volume() / 0.2
+        if layer < 0.5 * bb.xlen * bb.ylen * 0.6:
+            bad.append(f"{k} first layer {layer:.0f} mm2")
+    assert record("tag badge: shell, lid, board, CR2032, TSOP38238, buzzer, LED, ATtiny85 fit without overlaps",
+                  not bad, "; ".join(bad))
 
 
 def test_assembly_access():
@@ -258,7 +305,7 @@ def test_assembly_access():
     assert record("assembly access: susan screws, yoke screws, horn screw, bracket screws", not hits, "; ".join(hits))
 
 
-ALL_TESTS = [test_assembly_access, test_solids, test_static_interference, test_pan_rom, test_tilt_rom, test_gear_mesh,
+ALL_TESTS = [test_badge, test_tip_swap, test_assembly_access, test_solids, test_static_interference, test_pan_rom, test_tilt_rom, test_gear_mesh,
              test_bed_fit, test_first_layer, test_fits_and_walls, test_wire_path, test_tilt_balance]
 
 if __name__ == "__main__":

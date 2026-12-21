@@ -1,14 +1,14 @@
 # SolidCraft model
 
-`laser_tracker_v3.sc` is the current model, rebuilt live in SolidCraft through its MCP server from the sizes in `cad/laser_tracker.py`. `laser_tracker_v3.step` is its STEP export. `laser_tracker_v1.*` is the first, plain version, kept for reference.
+`laser_tracker_v4_tag.sc` is the current model: the v4 parts from `cad/laser_tracker.py` and `cad/tag_badge.py`, imported into SolidCraft as STEP and given real colours (black PETG prints, steel hardware, blue MG90S, green badge board, red hit LED). It shows the turret with the IR laser-tag tip fitted, the spare visible-laser tip beside it, and one tag badge.
 
-v3 look: two-tier round base with a bolt ring, standing on rubber feet. A one-piece hollow U yoke with screw-on side covers hides the servo. The armoured head has a wedge front, a mantlet and a 150 mm ribbed barrel-style shroud. The shroud holds only the Class 2 laser at its tip. The webcam sits in a sight box on top. Everything prints in black PETG.
+`laser_tracker_v3.*` (built live in SolidCraft) and `laser_tracker_v1.*` are earlier versions, kept for reference.
 
-All 19 bodies match the CadQuery volumes.
+v4 changes from v3:
+- Swappable muzzle tip in a D-shaped socket with a 3-pin plug: IR tip (940 nm LED, flared fluted hood) or visible Class 2 laser tip (ported muzzle). Only one fits at a time.
+- Fluted lower tier, front nameplate, turntable skirt that hides the lazy susan, rim pockets on the turntable, pocket and ring detail on the yoke covers, chamfered head and sight box.
+- Wearable hexagonal tag badge with a strap loop lid.
 
-Checks run in SolidCraft (`inspect.interference`):
-- all 19 bodies at rest: 0 overlaps
-- head tilted to -30 deg, the lowest the firmware allows with the long barrel: 0
-- earlier versions were also checked at pan 90 and 170 deg and through a full gear tooth
-
-![side](../docs/solidcraft_side.png)
+![front](../docs/v4_tag_front.png)
+![IR tip](../docs/v4_ir_tip.png)
+![badge](../docs/v4_badge.png)
