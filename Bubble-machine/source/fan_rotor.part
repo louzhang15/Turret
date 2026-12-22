@@ -1,0 +1,12 @@
+partdown 2
+part "Fan rotor" {
+  bought
+  designation "Part of the 30 mm fan"
+  color "#8b9299"
+  sketch hub_plan on xz(9.5) { hub = circle(d: 14) }
+  hub = extrude(hub_plan, 7)
+  sketch blade_plan on xz(10) { blades = spin(stroke([0, 6], arc([4, 12], radius: 12, way: cw), width: 1.2), count: 7) }
+  blades = extrude(blade_plan, 6)
+  mass 3 g
+  frame o = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}
