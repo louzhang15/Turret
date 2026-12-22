@@ -10,6 +10,6 @@ The [MG90S](https://bc-robotics.com/shop/micro-servo-high-torque-metal-gear/) po
 
 An independent static CadQuery check found less than 0.000001 mm³ overlap per comparison against the revised head, back, saddle, camera and yoke. The assumed rear connector spans X5 to 13, Y−13 to −6.7, Z128 to 134. Two Ø5 mm cylinders with a Ø5 sphere at the bend follow (9, −10, 131) → (0, −33, 130) → (0, −55, 130) in assembly coordinates, above the back cover. Route the small camera end through from the rear. This models local space only. Check the real connector position, wire bend radius, strain relief and full travel by hand.
 
-Run `python V13/build/head11.py` from the project root with CadQuery installed and V10 available for the original STEP geometry. The check includes the saddle fastener envelopes, body clearance, slot limits and nominal CAD contact. It does not measure camera alignment, wiring, temperature or holding torque.
+Run `python V13/build/head11.py` from the project root with CadQuery installed. It reads the [bundled STEP inputs](build/inputs/V10/). The check includes the saddle fastener envelopes, body clearance, slot limits and nominal CAD contact. It does not measure camera alignment, wiring, temperature or holding torque.
 
 After the axle and before the camera, use the front-loading procedure on page 27. Route the LED pair through the upper round hatch exit. The hub gauges are centred at X −3 and −1, Y +5.5. Allow service loops and check the full range with drives disengaged.

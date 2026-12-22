@@ -1,10 +1,10 @@
 """Build V13 from the preserved V10 STEP and reference meshes."""
-from base import cq,np,root
+from base import cq, np, INPUTS
 import controls11,drive11,head11,base,bushing
 import bracket_access,led12
 from pathlib import Path
 import shutil
-out=root.parent/'V13'
+out = Path(__file__).resolve().parents[1]
 (out/'stl').mkdir(exist_ok=True)
 def electronics(d):
     def block(x,y,z,w,l,h):
@@ -37,7 +37,7 @@ def save(d,hand=False):
     name='Handset' if hand else 'V13'
     fn=('handset' if hand else 'assembly')+'.npz'
     a=cq.Assembly(name=name)
-    meshes={k:v for k,v in np.load(root/'verification'/fn).items() if k in d}
+    meshes={k:v for k,v in np.load(INPUTS/'verification'/fn).items() if k in d}
     for k,s in d.items():
         hw=k.startswith('hw_')
         shade='#677887' if hw else '#163450'
@@ -51,10 +51,10 @@ def save(d,hand=False):
             if k.endswith(('_L', '_R')):
                 if k.endswith('_L'):
                     filename = k[:-2]+'_x2.stl'
-                    shutil.copyfile(root/'clamps'/filename, out/'clamps'/filename)
+                    shutil.copyfile(INPUTS/'clamps'/filename, out/'clamps'/filename)
             elif not hw and k != 'Table_reference':
                 # Missing input must stop the build even if an old STL exists.
-                shutil.copyfile(root/'stl'/(k+'.stl'),out/'stl'/(k+'.stl'))
+                shutil.copyfile(INPUTS/'stl'/(k+'.stl'),out/'stl'/(k+'.stl'))
             continue
         print('Revised',k,flush=True)
         assert s.isValid() and len(s.Solids())==1,k
@@ -68,7 +68,7 @@ def save(d,hand=False):
 if __name__=='__main__':
     (out/'fit-test').mkdir(exist_ok=True)
     (out/'clamps').mkdir(exist_ok=True)
-    shutil.copyfile(root/'fit-test'/'short_screw.stl', out/'fit-test'/'short_screw.stl')
+    shutil.copyfile(INPUTS/'fit-test'/'short_screw.stl', out/'fit-test'/'short_screw.stl')
     (out/'verification').mkdir(exist_ok=True)
     d,h=base.load(),base.load(True)
     assert len(d)==31 and len(h)==4

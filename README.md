@@ -50,5 +50,5 @@ Before connecting power, confirm the 12 V adapter is centre-positive. Check magn
 ## Design files and versions
 
 - **[V13](V13/)** is the current game. Open the [turret](V13/V13.step), [handset](V13/Handset.step) and [axle spacer](V13/axle_spacer.step) in a STEP viewer.
-- **[V10](V10/)** contains source geometry needed to [rebuild V13](V13/VALIDATION.md). Keep the two folders side by side.
+  The [CAD inputs](V13/build/inputs/V10/) needed to [rebuild V13](V13/VALIDATION.md) are included in the build folder.
 - **[V4](V4/README.md)** is the archived design. Its CAD, print exports, firmware and host software are separate from the V13 build.
