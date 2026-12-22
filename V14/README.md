@@ -91,4 +91,4 @@ The person check uses Google's [EfficientDet-Lite0 model](https://developers.goo
 
 Rebuild with `python build/laser14.py`. It reads the V13 STEP files beside this folder.
 
-Measure these on the real build: dot position, module fit, tilt servo load with the longer nose, switch body size, and laser off during reset and upload.
+Measure these on the real build: dot position, module fit, tilt servo load with the heavier nose (estimated margin falls from 2.0 to about 1.9), switch body size, and laser off during reset and upload.
