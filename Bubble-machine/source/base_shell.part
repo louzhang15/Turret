@@ -1,0 +1,31 @@
+partdown 2
+part "Base housing" {
+  material "PETG"
+  color "#66727b"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  param wall: length = 3.5 in 3..5 "Wall thickness"
+  // Round housing. The top is narrower so the turntable skirt overlaps it and sheds drips.
+  sketch section on xz {
+    half = polygon([[90 - wall, 4], [90, 4], [90, 47], [83, 57], [83, 73], [32.6, 73], [32.6, 64], [29.5, 64], [29.5, 62], [37, 62], [37, 70], [83 - wall, 70], [83 - wall, 57.5], [90 - wall, 47.5]])
+  }
+  body = revolve(section, axis: y)
+  // Screw posts inside the wall.
+  sketch post_plan on xy(4) { posts = turn(spin(circle(d: 11, center: [82.5, 0]), count: 4), 45 deg) }
+  posts = extrude(post_plan, 18)
+  sketch screw_plan on xy(16) { pilots = turn(spin(circle(d: 2.6, center: [82.5, 0]), count: 4), 45 deg) }
+  post_screws = cut(screw_plan, depth: 12)
+  // Air for the motor and driver, tucked under the skirt.
+  sketch vent_plan on xz(95) { gap = slot(from: [0, 18], to: [0, 36], width: 3.5) }
+  vent = cut(vent_plan, depth: 20)
+  vents = spin(vent, count: 5, step: 7 deg, about: z)
+  other_vents = mirror(vents, across: yz)
+  // USB and power sockets at the back.
+  sketch socket_plan on xz(-66) {
+    usb = rect(17, 9, center: [-45, 20], corner: 2)
+    power = circle(d: 11.5, center: [-22, 20])
+  }
+  sockets = cut(socket_plan, depth: 28)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame motor_axis = place(origin: [42.5, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
