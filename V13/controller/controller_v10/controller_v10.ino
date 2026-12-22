@@ -172,7 +172,7 @@ void loop() {
   tracking(now,abs(x)>DEAD || abs(y)>DEAD);
   if (flashing && (now-flashAt>=120 || !game.rawToken)) flashing=false;
   digitalWrite(LED_PIN,locked || flashing ? HIGH : LOW);
-  if (now-lastReport>=500) report("STATUS",now);
+  if (now-lastReport>=500) report(automatic ? "TRACKING" : "STATUS",now);
   if (automatic) {
     int dir=followX>0 ? 1 : -1;
     if (followX && abs(pan+dir)<=LIMIT)

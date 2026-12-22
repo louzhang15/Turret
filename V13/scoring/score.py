@@ -1,4 +1,4 @@
-"""V12 marker game. Press T to opt into following one printed marker 7."""
+"""V13 marker game. Press T to opt into following one printed marker 7."""
 import argparse
 from dataclasses import dataclass
 import time
@@ -6,10 +6,11 @@ import time
 import cv2
 import numpy as np
 
-FRAME_AGE = 0.25
+FRAME_AGE = 0.15
+WINDOW = "V13 / camera game"
 LINK_AGE = 3.0
 EVENT_LAG = 0.35
-EVENTS = {"MANUAL", "AUTO", "READY", "SHOT", "EMPTY", "REMOVED", "RELOAD", "STATUS", "FAULT"}
+EVENTS = {"TRACKING", "MANUAL", "AUTO", "READY", "SHOT", "EMPTY", "REMOVED", "RELOAD", "STATUS", "FAULT"}
 DETECTOR = cv2.aruco.ArucoDetector(
     cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
 )
@@ -34,8 +35,8 @@ class View:
     center: tuple
 
     def hit(self):
-        return any(cv2.pointPolygonTest(p, self.center, False) >= 0
-                   for p in self.polygons)
+        return (len(self.polygons) == 1 and
+                cv2.pointPolygonTest(self.polygons[0], self.center, False) >= 0)
 
 
 def analyze(frame, stamp):
@@ -88,7 +89,7 @@ class Game:
             return
         previous = self.ammo
         self.tick, self.seen, self.ammo = tick, now, ammo
-        if event=="AUTO":
+        if event == "AUTO" and ammo and not self.blocked and lag <= FRAME_AGE:
             self.auto=True
             self.result="Tracking marker 7"
         if event in ("MANUAL","READY","FAULT","REMOVED","EMPTY") or not ammo:
@@ -101,10 +102,18 @@ class Game:
         elif event in ("RELOAD", "READY"):
             self.blocked = ammo == 0
             self.state = "READY" if ammo else "EMPTY"
-        elif event == "STATUS":
-            if self.state == "OFFLINE":
-                self.blocked = ammo == 0
-                self.state = "READY" if ammo else "EMPTY"
+        elif event in ("STATUS", "TRACKING"):
+            # Only an explicit AUTO acknowledgement may start following.
+            if self.state == "FAULT" or lag > EVENT_LAG:
+                return
+            if event == "STATUS" and self.auto:
+                self.auto = False
+                self.result = "Manual override"
+            recovered = ammo and self.blocked
+            self.blocked = ammo == 0
+            self.state = "READY" if ammo else "EMPTY"
+            if recovered:
+                self.result = "Ready"
         elif event == "SHOT":
             self.last_shot = tick
             valid = not self.blocked and previous == ammo + 1
@@ -116,6 +125,9 @@ class Game:
                 return
             if lag > EVENT_LAG or view is None or not 0 <= now - view.stamp <= FRAME_AGE:
                 self.result = "No score / stale or missing image or event"
+                return
+            if len(view.polygons) > 1:
+                self.result = "No score / duplicate marker 7"
                 return
             self.attempts += 1
             hit = view.hit()
@@ -140,7 +152,7 @@ def command(code):
 
 
 def follow(view, now):
-    if view is None or len(view.polygons)!=1 or not 0 <= now-view.stamp <= .15:
+    if view is None or len(view.polygons)!=1 or not 0 <= now-view.stamp <= FRAME_AGE:
         return "."
     mx,my=view.polygons[0].mean(axis=0)
     cx,cy=view.center
@@ -170,7 +182,7 @@ def draw(frame, view, game):
     mode="MANUAL  [T] follow"
     if game.auto:
         mode={"M":"CENTER LOCK", ".":"WAIT FOR ONE MARKER 7"}.get(follow(view,view.stamp if view else 0),"FOLLOWING")+"  [T] stop"
-    labels = [f"V12   {game.state}    AMMO {ammo}/3    HITS {game.score}/{game.attempts}",
+    labels = [f"V13   {game.state}    AMMO {ammo}/3    HITS {game.score}/{game.attempts}",
               game.result if view is not None else "CAMERA LOST / scoring suspended", mode]
     scale = max(.34, min(.75, image.shape[1] / 960))
     for i, label in enumerate(labels):
@@ -195,7 +207,8 @@ def main():
             if not camera.isOpened():
                 raise SystemExit("Camera unavailable. Check --camera and access permissions.")
             camera.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-            last_send=0.
+            last_send = 0.
+            last_code = None
             while True:
                 stamp = time.monotonic()
                 ok, frame = camera.read()
@@ -213,18 +226,31 @@ def main():
                 game.expire(now)
                 for line in lines.feed(data):
                     game.receive(line, now, view)
-                if view and now-view.stamp>.15:
+                if view and now-view.stamp > FRAME_AGE:
                     view=None
-                if game.auto and now-last_send>=.04:
-                    link.write(command(follow(view,now)))
-                    last_send=now
-                cv2.imshow("V12 / camera game", draw(frame, view, game))
+                if game.auto:
+                    code = follow(view, now)
+                    if view is None:
+                        link.write(command("-"))
+                        game.auto = False
+                        game.result = "Camera interrupted / press T to resume"
+                    elif now-last_send >= .04 or (code == "." and last_code != "."):
+                        link.write(command(code))
+                        last_code, last_send = code, now
+                cv2.imshow(WINDOW, draw(frame, view, game))
                 key=cv2.waitKey(10) & 255
+                try:
+                    if cv2.getWindowProperty(WINDOW, cv2.WND_PROP_VISIBLE) < 1:
+                        break
+                except cv2.error:
+                    # Some backends immediately destroy the window on close.
+                    break
                 if key in (ord("t"),ord("T")):
                     if game.auto:
                         link.write(command("-"))
                         game.auto=False
-                    elif game.state=="READY" and game.ammo and view is not None:
+                    elif (game.state == "READY" and game.ammo and not game.blocked
+                          and follow(view, time.monotonic()) != "."):
                         link.write(command("+"))
                 if key in (27, ord("q")):
                     break

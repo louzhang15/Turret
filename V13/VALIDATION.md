@@ -1,5 +1,13 @@
 # V13 verification record
 
+## Reliability revision
+
+A clean build from the included V10 inputs and V13/build produced 28 STLs, V13.step, Handset.step and axle_spacer.step. Geometry checks were repeated against those outputs. The scoring app and controller now agree on the control mode at each heartbeat. Duplicate cards and images older than 150 ms cannot score. A failed or stale camera frame disarms tracking. Loss of the printed marker alone requests a hold.
+
+The Canadian list now budgets C$199.29 before tax and shipping, including the 12 V 3 A adapter. The release test checks all 53 line totals, destination links across formats, file counts and the printed power labels. It cannot check live availability or polarity. Confirm centre-positive before using the adapter. The regulator and provisional fuse remain at 2 A. Check temperature, peak current and polarity on the bench.
+
+## Original V13 design and repeated tests
+
 V13 changes four printed parts from V12: dock, Reload_key, key_cap and axle_spacer. It also replaces the regulator, fuse holder, key contact and handset cable. All checks below were run again on the finished V13 files on 21 December 2026, after three separate reviews of the fit, the electronics and the documents. No hardware was built or powered.
 
 The reviews led to these corrections. The key cap screws now bite in full plastic, a nib holds the magnet with 0.1 play, and the wall under the sensor pocket is thicker. The axle spacer is 11.5 wide with a chamfer that clears the bolt head fillet. The controller now homes from the whole 10 degree start window. V12 firmware fails this in simulation when it starts on the negative side.
@@ -28,14 +36,14 @@ The files in verification contain the executed logs. Dimensions are millimetres.
 | Cable and key | Ø4 servo path clearance to yoke 0.972, USB gauges clear, 81 key withdrawal positions clear. Two Ø6.5 guide gauges passed separately |
 | Frame model | Independent rerun and final assembly rerun gave 0.23477 mm opening at assumed 100 N per clamp, projected 2D model at 1 GPa, 133,509 elements. No physical load rating |
 | Tilt model | Estimated static 0.334 kgf cm and 2.014 assumed stall-to-demand ratio with 15 g camera and 3 g LED hardware allowances, 0.56 kgf cm additional demand and 1.8 kgf cm assumed stall. No continuous torque or temperature guarantee |
-| Firmware | ATmega328P compile without warnings against Arduino AVR core 1.8.6 and a stand-in Servo header. Native controller return code 0 |
-| Scoring | 11 tests passed, including the compiled serial pipeline, no skips |
+| Firmware | Arduino CLI full Nano link with Servo, 5,674 flash bytes and 358 bytes of static RAM. Native controller return code 0 |
+| Scoring | 14 tests passed, including the compiled serial pipeline, no skips |
 
 ## LED checks from V12, repeated
 
 The LED insertion test checked 41 bezel offsets, flange and lens allowances, driver clearance and two Ø1.9 insulated splice envelopes. Two Ø1.3 gauges fit through the hub beside Ø5 USB and Ø4 servo gauges. See led_fit.txt. Confirm insulation and wire length on the bench. Estimated tilt margin fell from 2.21 to 2.014. Actual cable drag is unknown. Measure the real assembled head and check temperature and holding behaviour.
 
-The native simulation covers manual override, key removal, timeout and lock lighting. The 11 host tests include the serial fixture and display. The marker_loop test requires pdftoppm and OpenCV. It detects the black 60 mm square inside the 80 mm target on p. 24 and converges from nine simulated offsets with ideal pixel feedback. Camera buffering, actual control direction, tracking stability, brightness and hardware response remain untested.
+The native simulation covers manual override, key removal, timeout and lock lighting. The 14 host tests include the serial fixture and display. The marker_loop test requires pdftoppm and OpenCV. It detects the black 60 mm square inside the 80 mm target on p. 24 and converges from nine simulated offsets with ideal pixel feedback. Camera buffering, actual control direction, tracking stability, brightness and hardware response remain untested.
 
 The final integrated log is combined.txt. See drive.txt for the shoulder and axial stop tests and bearing_check.txt for printed gauge sizes and a sweep of 121 gear phases per centre distance. At 37.45 mm the gear cross-sections overlap. At 37.60, 37.65, 37.80, 38.00 and 38.35 mm there was zero measured overlap. Use the bracket slots as described in drive-fit.md. These checks do not determine backlash or torque under load. Three independent design reviews covered drive, controls and head. Their scripts run separately against the original input. The final combined run covers all changes. Collision sampling tests discrete positions with numerical tolerances. It cannot certify real mating, dynamic cable strain, printed strength, thermal behaviour, wire terminations, driver settings or camera focus. Internal bearing details, individual electronic leads and most fasteners are represented by dimensions or separate gauges, not complete purchased-part CAD. Verify real race retention, pad and gear clearances and off-axis stability under load.
 
@@ -57,7 +65,7 @@ The assembly_access.py script uses the saved meshes and a separate outside-in bo
 
 ## Rebuild
 
-The STEP and the four changed parts come from a fresh build. Unchanged parts keep their earlier meshes, and the fresh build matched their volumes within 0.001%. build/spacer.py makes axle_spacer.stl and needs CadQuery only. V10 is in its own folder beside V13.
+The STEP and the four changed parts come from a fresh build. Unchanged parts keep their earlier meshes, and the fresh build matched their volumes within 0.001%. build/make.py includes the spacer. Running build/spacer.py separately refreshes its STL and STEP exports. V10 is in its own folder beside V13.
 
 Use Python 3.10 with CadQuery 2.7.0, NumPy, manifold3d, SciPy and scikit-fem. Keep the supplied V10 source inputs alongside V13. From their parent folder run the following without Python optimisation. Use a separate copy for a custom build so the supplied test record stays intact.
 
@@ -83,6 +91,7 @@ Use Python 3.10 with CadQuery 2.7.0, NumPy, manifold3d, SciPy and scikit-fem. Ke
     python verification/marker_loop.py
     python verification/key_fit.py
     python verification/spacer_fit.py
+    python verification/release_check.py
     arduino-cli compile --fqbn arduino:avr:nano controller/controller_v10
 
 The diagram generator uses ReportLab, pypdf and Arial, or Liberation Sans where Arial is missing. The controller_v10 folder and V10 telemetry prefix are retained. Use the V13 folder on both ends. See scoring/README.md for dependencies, then run python -m unittest discover -v from scoring.

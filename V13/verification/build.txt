@@ -29,3 +29,4 @@ Revised hw_nano
 Revised hw_tmc
 Revised hw_regulator
 Revised hw_grommet
+PASS axle_spacer.stl axle_spacer.step 46.37 mm3
