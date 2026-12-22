@@ -2,6 +2,10 @@
 
 A 3D-printed tabletop game with a wired joystick, a USB camera and a magnetic reload key. Aim by hand or let the camera follow a printed target. You get three attempts to line up the crosshair and press the score button.
 
+**[Download the V13 print and build kit (ZIP, 30.7 MiB)](https://github.com/louzhang15/Turret/releases/download/v13.0.0/Turret-V13.zip)** · [Release notes](https://github.com/louzhang15/Turret/releases/tag/v13.0.0)
+
+Extract the ZIP and open `START-HERE.txt` for the print checklist. The kit includes the STL and STEP files, assembly guide, parts list, wiring diagrams, firmware, camera app and target card.
+
 [**Build guide**](V13/V13-assembly-guide.pdf) · [Canadian parts list](V13/V13-Canada.xlsx) · [3D assembly](V13/V13.step) · [Wiring](V13/controller/V13-wiring.pdf) · [Game setup](V13/scoring/README.md)
 
 ![V13 CAD views showing the table clamps, joystick and score button, USB camera, tilt pivot, rotating base, red LED and side-loading key](V13/images/v13-overview.png)
