@@ -1,0 +1,13 @@
+partdown 2
+part "Printed tilt ring" {
+  material "PETG"
+  color "#f08a3c"
+  made by print(walls: 5, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  // Plain ring that takes the place of the 6805 bearing. Grease it before fitting.
+  sketch plan on yz(-65) { ring = circle(d: 36.8, center: [0, 162]) - circle(d: 25.15, center: [0, 162]) }
+  body = extrude(plan, 6.9)
+  soft = chamfer(edges(body), 0.4)
+  frame print_bed = place(body.left, at: [0, 0])
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

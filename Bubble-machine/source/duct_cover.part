@@ -1,0 +1,22 @@
+partdown 2
+part "Cable duct cover" {
+  material "PETG"
+  color "#87939c"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  // Roofs the cable hole in the turntable, so soap drips cannot fall into the base.
+  sketch plan on xy(81) {
+    dome = circle(d: 50)
+    run = rect(52, 27, center: [-26, 0])
+    outline = dome + run
+  }
+  body = extrude(plan, 12.5)
+  soft = fillet(edges(body.top, body.sides), 3)
+  hollow = shell(open: body.bottom + body.left, wall: 2.2)
+  sketch ear_plan on xy(81) {
+    ear = slot(from: [0, -31], to: [0, 31], width: 11) - circle(d: 48)
+  }
+  ears = extrude(ear_plan, 3)
+  ear_screws = hole(xy(90), at: [[0, 31], [0, -31]], d: 3.4)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
