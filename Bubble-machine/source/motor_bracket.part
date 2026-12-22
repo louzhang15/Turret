@@ -1,0 +1,12 @@
+partdown 2
+part "N20 bracket" {
+  bought
+  designation "Pololu 989 micro metal gearmotor bracket"
+  color "#3a3f45"
+  // rough: outside size only. It straps the gearbox to the foot of the bulkhead.
+  sketch plan on xz(2.6) { strap = rect(25, 11.4, center: [0, -14.3], corner: 1) - rect(12.2, 10.2, center: [0, -14.95]) }
+  strap = extrude(plan, 9)
+  screw_holes = hole(xy(-8), at: [[-9, -7], [9, -7]], d: 2.2)
+  mass 1.5 g
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
