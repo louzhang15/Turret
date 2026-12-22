@@ -1,1 +1,2 @@
-avr-gcc -mmcu=atmega328p, Arduino AVR core 1.8.6, stand-in Servo header: no errors or warnings. Object only, not linked.
+Sketch uses 5674 bytes (18%) of program storage space. Maximum is 30720 bytes.
+Global variables use 358 bytes (17%) of dynamic memory, leaving 1690 bytes for local variables. Maximum is 2048 bytes.

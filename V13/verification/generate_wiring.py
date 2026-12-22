@@ -81,7 +81,7 @@ def node(x,y,w,a,b,k):
     rect(x,y,w,47,pale);txt(x+w/2,y+19,a,11,k,True,'c',w-8);txt(x+w/2,y+35,b,10,ink,False,'c',w-8)
 def arrow(x,y,u,k):
     wire(x,y,u,y,k);wire(u-5,y-4,u,y,k);wire(u-5,y+4,u,y,k)
-for x,w,a,b in [(26,135,'12 V / 2 A DC','verify centre +'),(181,114,'Inline switch','5.5 × 2.1 mm'),(315,113,'Panel jack','centre contact'),(448,117,'F1 • board holder','2 A MINI, provisional'),(585,133,'1N5822 series','band toward VM'),(738,172,'VM BUS','to driver VM and C1 +')]:
+for x,w,a,b in [(26,135,'12 V / 3 A DC','verify centre +'),(181,114,'Inline switch','5.5 × 2.1 mm'),(315,113,'Panel jack','centre contact'),(448,117,'F1 • board holder','2 A MINI, provisional'),(585,133,'1N5822 series','band toward VM'),(738,172,'VM BUS','to driver VM and C1 +')]:
     node(x,91,w,a,b,red)
     if x+w<910:arrow(x+w,114,x+w+20,red)
 wire(824,138,824,158,red);wire(824,158,443,158,red);wire(443,158,443,172,red)
@@ -107,7 +107,7 @@ for i,(p,k,dest,note) in enumerate([
     txt(38,y,p,11,k,True);arrow(115,y-4,150,k);txt(163,y,dest,11,ink,True);txt(380,y,note,10.6,ink,maxw=516)
 box(26,511,430,119,'Power off   /   verify before plugging in',['Never join SERVO +5 V to Nano 5 V, VIN or VIO. Leave VIN open.',
 'Meter the adapter plug first: centre must be +. Check fuse and current.',
-'The switch requires less than 3 A. Verify supply rails independently.',
+'Keep load below 3 A. Verify rail currents and fuse sizing.',
 'Secure wiring away from gears. Centre controls and align the Hall',
 'home mark before USB connection. Serial reconnect can start homing.'],red,amber)
 box(470,511,440,119,'Normal sequence   /   variable VIO module',['Start with motor supply VM, then connect Nano USB for VIO.',
@@ -120,7 +120,7 @@ c.save()
 pages=PdfReader(out).pages
 assert len(pages)==2
 text=' '.join(p.extract_text() for p in pages)
-for token in ['D'+v for v in pins.values()]+['470 Ω','D5','1/16','A1, A2','1N5822','100 µF','220 µF','100 nF','R-78K5.0-2.0','Key Hall','Home Hall']:
+for token in ['D'+v for v in pins.values()]+['12 V / 3 A DC','2 A MINI','470 Ω','D5','1/16','A1, A2','1N5822','100 µF','220 µF','100 nF','R-78K5.0-2.0','Key Hall','Home Hall']:
     assert token in text,token
 assert 'jack tip' not in text and 'Pololu' not in text
 print('PASS two sheets, Nano pin assignments, 16 microsteps, power parts and labels')

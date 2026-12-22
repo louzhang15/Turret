@@ -47,7 +47,14 @@ def save(d,hand=False):
         if k=="led_bezel": shade="#F58232"
         a.add(s,name=k,color=cq.Color(*[int(shade[i:i+2],16)/255 for i in [1,3,5]]))
         if orig.get(k) is s:
-            if (root/'stl'/(k+'.stl')).exists():shutil.copyfile(root/'stl'/(k+'.stl'),out/'stl'/(k+'.stl'))
+            # Left/right clamp pairs share one print file each in V13/clamps.
+            if k.endswith(('_L', '_R')):
+                if k.endswith('_L'):
+                    filename = k[:-2]+'_x2.stl'
+                    shutil.copyfile(root/'clamps'/filename, out/'clamps'/filename)
+            elif not hw and k != 'Table_reference':
+                # Missing input must stop the build even if an old STL exists.
+                shutil.copyfile(root/'stl'/(k+'.stl'),out/'stl'/(k+'.stl'))
             continue
         print('Revised',k,flush=True)
         assert s.isValid() and len(s.Solids())==1,k
@@ -59,6 +66,10 @@ def save(d,hand=False):
     np.savez_compressed(out/'verification'/fn,**meshes)
     a.export(str(out/(name+'.step')))
 if __name__=='__main__':
+    (out/'fit-test').mkdir(exist_ok=True)
+    (out/'clamps').mkdir(exist_ok=True)
+    shutil.copyfile(root/'fit-test'/'short_screw.stl', out/'fit-test'/'short_screw.stl')
+    (out/'verification').mkdir(exist_ok=True)
     d,h=base.load(),base.load(True)
     assert len(d)==31 and len(h)==4
     orig={**d,**h}
@@ -73,4 +84,6 @@ if __name__=='__main__':
     bushing.apply(d,h)
     save(h,True)
     save(d)
+    from spacer import export_spacer
+    export_spacer()
 

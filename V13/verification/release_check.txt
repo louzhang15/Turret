@@ -1,0 +1,2 @@
+PASS 53 line totals and supplier link targets, C$199.29 before tax and delivery
+PASS 28 STLs, three STEP files, assembly guide and wiring labels

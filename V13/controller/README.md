@@ -29,7 +29,7 @@ Follow the [manufacturer power instructions](https://learn.watterott.com/silents
 
 ## Power and calibration
 
-- Use a 12 V 2 A adapter with a 5.5 × 2.1 mm centre-positive plug. Meter the plug first. The Keystone 3568 holder on the board carries a 2 A MINI fuse, followed by the 1N5822 diode with its band toward VM. The RECOM R-78K5.0-2.0 makes the servo rail: pin 1 VIN, pin 2 GND, pin 3 +5 V. Its input starts at 6.5 V.
+- Use a 12 V 3 A adapter with a 5.5 × 2.1 mm centre-positive plug. Meter the plug first. The Keystone 3568 holder on the board carries a 2 A MINI fuse, followed by the 1N5822 diode with its band toward VM. The RECOM R-78K5.0-2.0 makes the servo rail: pin 1 VIN, pin 2 GND, pin 3 +5 V. Its input starts at 6.5 V.
 - Use a fused, switched supply appropriate to the motor driver and servo regulator. Feed the driver motor rail from the motor supply and the servo from a separate regulated 5 V rail sized for its peak current. Join signal grounds. Keep regulator positive separate from Nano USB 5 V and VIN. Nano 5 V supplies logic VIO, joystick and Hall sensor. Disconnect USB and motor power before wiring.
 - Use the driver board's specified decoupling, current setting and standalone 16-microstep configuration. Verify winding pairs, rated motor current and cooling for the actual board before enabling. Never unplug the stepper while powered.
 - Start with the drive mechanically disengaged. Check the 1.8 degree stepper and 4 to 1 reduction assumption, home magnet position, direction and servo pulse travel. X_CENTER and Y_CENTER default to 512 with a 65-count deadband. The permitted center settings are 400 to 624. Servo center defaults to 1500 microseconds with 10 microseconds per degree. The default pulse span is 1300 to 1800 microseconds. Change signs or narrow limits in the sketch only after checking physical travel.
@@ -45,7 +45,7 @@ At 115200 baud each line is V10,<millis>,<event>,<ammo> with a decimal unsigned 
 
 Use the paired [camera game](../scoring/README.md) on a trusted laptop. The USB connection is bidirectional and unauthenticated. Only the physical button can produce SHOT. The camera app sends three bytes per request, 0xA5, ASCII code and its bytewise complement. Plus requests AUTO with stick centered and key inserted with ammo. Minus disarms. Period holds both axes and extinguishes the LED while remaining in tracking mode. A through Y encode a 5 by 5 grid, left to right, bottom to top. M holds at center with D5 high. Rates use nominal 6 or 2.2 ms pan step intervals and 0.1 or 0.2 degree tilt increments per 10 ms sample.
 
-AUTO and MANUAL events report mode changes using the existing envelope. Joystick deflection, raw key removal, zero ammo or 200 ms without a valid update disarms tracking. Joystick control remains available. Manual SHOT lights D5 for 120 ms. The camera cannot verify alignment, brightness or contact with the physical spot.
+Every 500 ms without another event the controller sends TRACKING in automatic mode or STATUS in manual mode. AUTO and MANUAL events report mode changes using the existing envelope. Joystick deflection, raw key removal, zero ammo or 200 ms without a valid update disarms tracking. Joystick control remains available. Manual SHOT lights D5 for 120 ms. The camera cannot verify alignment, brightness or contact with the physical spot.
 
 ## Reproduce checks
 

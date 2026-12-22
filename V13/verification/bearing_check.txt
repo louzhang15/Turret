@@ -1,9 +1,9 @@
 6810_seat measured interface diameter 65.2
 6810_hub measured interface diameter 49.8
-Distance mm 37.45 maximum overlap mm² at z=-21 0.018276 positions with overlap 121
-Distance mm 37.6 maximum overlap mm² at z=-21 0.0 positions with overlap 0
-Distance mm 37.65 maximum overlap mm² at z=-21 0.0 positions with overlap 0
-Distance mm 37.8 maximum overlap mm² at z=-21 0.0 positions with overlap 0
-Distance mm 38.0 maximum overlap mm² at z=-21 0.0 positions with overlap 0
-Distance mm 38.35 maximum overlap mm² at z=-21 0.0 positions with overlap 0
+Distance mm 37.45 maximum overlap mm� at z=-21 0.018276 positions with overlap 121
+Distance mm 37.6 maximum overlap mm� at z=-21 0.0 positions with overlap 0
+Distance mm 37.65 maximum overlap mm� at z=-21 0.0 positions with overlap 0
+Distance mm 37.8 maximum overlap mm� at z=-21 0.0 positions with overlap 0
+Distance mm 38.0 maximum overlap mm� at z=-21 0.0 positions with overlap 0
+Distance mm 38.35 maximum overlap mm� at z=-21 0.0 positions with overlap 0
 PASS seat coupons and modelled radial clearance for tested distances >= 37.60 mm. Check actual backlash, no guarantee of torque transfer.

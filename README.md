@@ -2,7 +2,7 @@
 
 This is a 3D printed tabletop turret for a camera target game. It clamps to a table, turns and tilts a small camera, and follows a printed target card. The player aims at the card, presses a button and scores points on a laptop.
 
-It is meant to be printed and assembled at home from about C$200 of parts, before tax and shipping. It fires nothing. The light on the nose is a red LED, and the "laser beam" is drawn on the laptop screen.
+It is meant to be printed and assembled at home from C$199.29 of listed parts, before tax and shipping. It fires nothing. The light on the nose is a red LED, and the "laser beam" is drawn on the laptop screen.
 
 **Newest version: [V13](V13/README.md)** | [Assembly guide](V13/V13-assembly-guide.pdf) | [Parts list](V13/V13-Canada.xlsx) | [Wiring](V13/controller/V13-wiring.pdf) | [Firmware](V13/controller/README.md) | [Game app](V13/scoring/README.md)
 
@@ -34,6 +34,10 @@ The V13 design passes its fit checks, controller simulation and scoring tests on
 Use printed target cards on a stand, never a person. Keep hands and faces away from the moving head.
 
 ---
+
+## Rebuild the game
+
+Keep the V10 input folder beside V13. Use [the rebuild instructions](V13/VALIDATION.md) to regenerate all 28 print files and the three STEP files. If you have already printed V13, no new prints are required. Update the Nano firmware and camera app together. Confirm centre-positive polarity on the new 3 A adapter before use.
 
 ## Earlier version: v4 laser-dot tracker
 

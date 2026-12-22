@@ -1,1 +1,1 @@
-native controller simulation exit 0
+PASS native V13 controller tests via Clang C++11 and LLD, exit code 0

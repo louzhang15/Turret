@@ -137,6 +137,8 @@ int main() {
   CHECK(automatic && pan>HOME_OFFSET && tiltTenths>0 && game.ammo==3);
   Serial.command('M'); run(1);
   CHECK(locked && led==HIGH);
+  for(int i=0; i<6; ++i) { Serial.command('M'); run(100); }
+  CHECK(automatic && equal(Serial.event,"TRACKING"));
   run(201);
   CHECK(!automatic && led==LOW);
   Serial.command('+'); run(1);
