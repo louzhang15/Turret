@@ -1,0 +1,19 @@
+partdown 2
+part "Tilt servo" {
+  bought
+  designation "MG996R servo, 25 tooth"
+  color "#6b6f74"
+  // rough: standard size servo, 40.7 x 19.7 x 37 case, envelope only.
+  sketch case_plan on yz(56) { body = rect(19.7, 40.7, center: [0, 151.85], corner: 1) }
+  case = extrude(case_plan, 37)
+  sketch ear_plan on yz(65) { ears = rect(19.7, 54.5, center: [0, 151.85], corner: 1.5) }
+  ears = extrude(ear_plan, 2.6)
+  sketch ear_hole_plan on yz(68) { holes = repeat(circle(d: 4.2), at: [[5, 127.1], [-5, 127.1], [5, 176.6], [-5, 176.6]]) }
+  ear_holes = cut(ear_hole_plan, depth: 4)
+  sketch boss_plan on yz(54) { boss = circle(d: 13, center: [0, 162]) }
+  boss = extrude(boss_plan, 3)
+  sketch spline_plan on yz(50) { spline_out = circle(d: 5.9, center: [0, 162]) }
+  spline_shaft = extrude(spline_plan, 5)
+  mass 56 g
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
