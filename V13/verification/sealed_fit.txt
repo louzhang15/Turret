@@ -1,0 +1,5 @@
+replacement interference mm3 0.0
+0.09 radial margin interference mm3 0.0
+inner shoulder contact region confirmed
+outer shoulder contact region confirmed
+PASS envelope and shoulder locations. Seller does not dimension the seals. Check actual race contact and drag.

@@ -1,0 +1,3 @@
+PASS x=-15 mm, deck -10.429 degrees, continuous 3 mm adjustment
+PASS x=+15 mm, deck +10.429 degrees, continuous 3 mm adjustment
+PASS vertical access, diameter 5.7 mm head and driver, M3 shank to bracket face

@@ -1,0 +1,3 @@
+Axis -15 pilot depth 7.0 grip 2.9 engagement 5.1 bottom clearance 1.9
+Axis 15 pilot depth 7.0 grip 2.9 engagement 5.1 bottom clearance 1.9
+PASS 62 fastener positions in shifted bracket and fixed housing. Nominal diameters and planes, no thread model.

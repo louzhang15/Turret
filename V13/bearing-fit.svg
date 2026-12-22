@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<rect width="210" height="297" fill="white"/>
+<g font-family="Arial,sans-serif" fill="#14334a">
+<text x="20" y="21" font-size="7" font-weight="bold">V11   /   6810-2RS bearing check</text>
+<text x="20" y="33" font-size="4">Print A4 at 100%. Check the 100 mm bar with a ruler.</text>
+<g transform="translate(105,90)" fill="#d7efed" stroke="#14334a" stroke-width=".25">
+<circle r="32.5"/><circle r="25" fill="#fff"/><path d="M-38 0H38 M0 -38V38" fill="none" stroke-dasharray="2 2"/>
+</g><g font-size="4.5">
+<text x="20" y="145">6810-2RS sealed     /     50 mm bore     /     65 mm OD     /     7 mm wide</text>
+<text x="20" y="163">Use the two 3D printed test rings for actual fit.</text>
+<text x="20" y="174">6810_hub.stl     /     49.8 mm outside diameter</text>
+<text x="20" y="184">6810_seat.stl    /     65.2 mm inside diameter</text>
+<text x="20" y="202">Print pan_housing, turntable2 and pan_gear as a matching set.</text>
+<text x="20" y="212">Read drive-fit.md before assembly.</text>
+<path d="M20 235v6m0 -3h100m0 -3v6" fill="none" stroke="#14334a" stroke-width=".35"/>
+<text x="126" y="239">100 mm</text></g></g></svg>

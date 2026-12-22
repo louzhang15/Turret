@@ -1,0 +1,34 @@
+{
+  "22": {
+    "name": "RECOM R-78K5.0-2.0 upright SIP3",
+    "qty": 1,
+    "price": 8.88,
+    "url": "https://www.digikey.ca/en/products/detail/recom-power/R-78K5-0-2-0/18093049",
+    "vendor": "digikey.ca",
+    "note": "Servo rail only. 6.5–36 V in, 5 V at 2 A, UVLO and short-circuit protection. Reduced current margin versus V12. Measure surge and temperature before use. 11.5 × 8.5 × 17.5 mm, 2.54 pitch, Ø1.30 holes. Pins 1 VIN, 2 GND, 3 +5 V. https://recom-power.com/pdf/Innoline/R-78K-2.0.pdf"
+  },
+  "30": {
+    "name": "ABRA DC-1203-2.1 wall adapter",
+    "qty": 1,
+    "price": 14.95,
+    "url": "https://abra-electronics.com/power-supplies-transformers-adapters/wall-transformers-adapters/ac-dc-tabletop-power-adapters-12v/dc-1203-2.1-12vdc-3a-power-supply-wall-adapter-with-2.1mm-connector.html?currency=CAD",
+    "vendor": "abra-electronics.com",
+    "note": "External 12 V DC, 3 A, 5.5 × 2.1 mm. Seller lists UL/CSA and surge/overvoltage protection. Polarity unpublished. Confirm centre-positive with ABRA before ordering, check approval mark and verify polarity with meter before use."
+  },
+  "33": {
+    "name": "Keystone 3568 vertical MINI fuse holder",
+    "qty": 1,
+    "price": 1.96,
+    "url": "https://www.digikey.ca/en/products/detail/keystone-electronics/3568/2137306",
+    "vendor": "digikey.ca",
+    "note": "Matches Littelfuse 297. Body 16 × 7.4 × 6.8 mm. Four Ø1.70 holes on 9.74 × 3.40 rectangle require custom drilling off the standard 2.54 grid. See https://www.keyelco.com/pdfs/NPB-2010-fuseprods.pdf"
+  },
+  "34": {
+    "name": "Littelfuse MINI 0297002.WXT 2 A",
+    "qty": 2,
+    "price": 0.52,
+    "url": "https://www.digikey.ca/en/products/detail/littelfuse-inc/0297002-WXT/5233689",
+    "vendor": "digikey.ca",
+    "note": "2 A at 32 V DC. Same 297 MINI series. One fitted and one spare. Confirm startup current, harness and switch ratings. Never substitute a higher rating without a new protection review."
+  }
+}

@@ -1,0 +1,1 @@
+PASS two sheets, Nano pin assignments, 16 microsteps, power parts and labels

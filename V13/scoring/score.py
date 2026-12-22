@@ -1,0 +1,242 @@
+"""V12 marker game. Press T to opt into following one printed marker 7."""
+import argparse
+from dataclasses import dataclass
+import time
+
+import cv2
+import numpy as np
+
+FRAME_AGE = 0.25
+LINK_AGE = 3.0
+EVENT_LAG = 0.35
+EVENTS = {"MANUAL", "AUTO", "READY", "SHOT", "EMPTY", "REMOVED", "RELOAD", "STATUS", "FAULT"}
+DETECTOR = cv2.aruco.ArucoDetector(
+    cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
+)
+
+
+def parse(line):
+    try:
+        tag, tick, event, ammo = line.decode("ascii").rstrip("\r\n").split(",")
+    except (UnicodeDecodeError, ValueError):
+        return None
+    if (tag != "V10" or not tick.isdecimal() or len(tick) > 10
+            or int(tick) >= 2**32 or event not in EVENTS
+            or ammo not in ("0", "1", "2", "3")):
+        return None
+    return int(tick), event, int(ammo)
+
+
+@dataclass
+class View:
+    stamp: float
+    polygons: list
+    center: tuple
+
+    def hit(self):
+        return any(cv2.pointPolygonTest(p, self.center, False) >= 0
+                   for p in self.polygons)
+
+
+def analyze(frame, stamp):
+    if frame is None or frame.size == 0:
+        return None
+    corners, ids, _ = DETECTOR.detectMarkers(frame)
+    polygons = [] if ids is None else [
+        p.reshape(4, 2) for p, marker in zip(corners, ids.ravel()) if marker == 7
+    ]
+    h, w = frame.shape[:2]
+    return View(stamp, polygons, (w // 2, h // 2))
+
+
+class Game:
+    def __init__(self):
+        self.score = self.attempts = 0
+        self.result = "Waiting for controller"
+        self.offline()
+
+    def offline(self):
+        self.auto = False
+        self.ammo = self.tick = self.seen = self.last_shot = None
+        self.elapsed = 0.0
+        self.blocked = True
+        self.state = "OFFLINE"
+
+    def expire(self, now):
+        if self.seen is not None and now - self.seen > LINK_AGE:
+            self.offline()
+            self.result = "Signal lost"
+
+    def receive(self, line, now, view):
+        self.expire(now)
+        packet = parse(line)
+        if packet is None:
+            return
+        tick, event, ammo = packet
+        if self.tick is None:
+            if event not in ("READY", "STATUS", "RELOAD", "FAULT", "REMOVED"):
+                return
+            self.origin = now
+        else:
+            delta = (tick - self.tick) % 2**32
+            if delta >= 2**31:
+                return
+            self.elapsed += delta / 1000
+            self.origin = min(self.origin, now - self.elapsed)
+        lag = now - (self.origin + self.elapsed)
+        if event == "SHOT" and tick == self.last_shot:
+            return
+        previous = self.ammo
+        self.tick, self.seen, self.ammo = tick, now, ammo
+        if event=="AUTO":
+            self.auto=True
+            self.result="Tracking marker 7"
+        if event in ("MANUAL","READY","FAULT","REMOVED","EMPTY") or not ammo:
+            self.auto=False
+            if event!="SHOT":
+                self.result=event.title()
+        if event in ("FAULT", "REMOVED", "EMPTY"):
+            self.blocked = True
+            self.state = event
+        elif event in ("RELOAD", "READY"):
+            self.blocked = ammo == 0
+            self.state = "READY" if ammo else "EMPTY"
+        elif event == "STATUS":
+            if self.state == "OFFLINE":
+                self.blocked = ammo == 0
+                self.state = "READY" if ammo else "EMPTY"
+        elif event == "SHOT":
+            self.last_shot = tick
+            valid = not self.blocked and previous == ammo + 1
+            if not ammo:
+                self.state = "EMPTY"
+                self.blocked = True
+            if not valid:
+                self.result = "Ignored / sequence"
+                return
+            if lag > EVENT_LAG or view is None or not 0 <= now - view.stamp <= FRAME_AGE:
+                self.result = "No score / stale or missing image or event"
+                return
+            self.attempts += 1
+            hit = view.hit()
+            self.score += int(hit)
+            self.result = "HIT  +1" if hit else "MISS"
+
+
+class Lines:
+    def __init__(self):
+        self.pending = b""
+
+    def feed(self, data):
+        parts = (self.pending + data).split(b"\n")
+        self.pending = parts.pop()[:80]
+        for part in parts:
+            if len(part) < 80:
+                yield part
+
+
+def command(code):
+    return bytes((165, ord(code), 255-ord(code)))
+
+
+def follow(view, now):
+    if view is None or len(view.polygons)!=1 or not 0 <= now-view.stamp <= .15:
+        return "."
+    mx,my=view.polygons[0].mean(axis=0)
+    cx,cy=view.center
+    def rate(delta, half):
+        level = 0 if abs(delta)<=max(3,half*.035) else 1 if abs(delta)<half*.22 else 2
+        return level if delta>=0 else -level
+    return chr(ord("M")+rate(mx-cx,cx)+5*rate(cy-my,cy))
+
+
+def draw(frame, view, game):
+    image = frame.copy()
+    if view is not None:
+        for p in view.polygons:
+            cv2.polylines(image, [p.astype(np.int32)], True, (130, 236, 44), 2)
+        if len(view.polygons)==1:
+            end=tuple(view.polygons[0].mean(axis=0).astype(int))
+            start=(view.center[0], image.shape[0]-1)
+            halo=image.copy()
+            cv2.line(halo,start,end,(0,0,255),14,cv2.LINE_AA)
+            cv2.circle(halo,end,17,(0,0,255),-1,cv2.LINE_AA)
+            cv2.addWeighted(halo,.32,image,.68,0,image)
+            cv2.line(image,start,end,(15,15,250),5,cv2.LINE_AA)
+            cv2.line(image,start,end,(175,200,255),1,cv2.LINE_AA)
+            cv2.circle(image,end,9,(0,0,255),2,cv2.LINE_AA)
+        cv2.drawMarker(image, view.center, (50, 197, 255), cv2.MARKER_CROSS, 26, 2)
+    ammo = "-" if game.ammo is None else str(game.ammo)
+    mode="MANUAL  [T] follow"
+    if game.auto:
+        mode={"M":"CENTER LOCK", ".":"WAIT FOR ONE MARKER 7"}.get(follow(view,view.stamp if view else 0),"FOLLOWING")+"  [T] stop"
+    labels = [f"V12   {game.state}    AMMO {ammo}/3    HITS {game.score}/{game.attempts}",
+              game.result if view is not None else "CAMERA LOST / scoring suspended", mode]
+    scale = max(.34, min(.75, image.shape[1] / 960))
+    for i, label in enumerate(labels):
+        y = 29 + i * 28
+        for color, width in [((10, 10, 10), 4), ((250, 250, 250), 1)]:
+            cv2.putText(image, label, (12, y), cv2.FONT_HERSHEY_SIMPLEX,
+                        scale, color, width, cv2.LINE_AA)
+    return image
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", required=True)
+    parser.add_argument("--camera", default=0, type=int)
+    args = parser.parse_args()
+    import serial
+    game, lines = Game(), Lines()
+    with serial.Serial(args.port, 115200, timeout=0, write_timeout=.1) as link:
+        link.reset_input_buffer()
+        camera = cv2.VideoCapture(args.camera)
+        try:
+            if not camera.isOpened():
+                raise SystemExit("Camera unavailable. Check --camera and access permissions.")
+            camera.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+            last_send=0.
+            while True:
+                stamp = time.monotonic()
+                ok, frame = camera.read()
+                if not ok or frame is None:
+                    frame = np.zeros((480, 800, 3), np.uint8)
+                    view = None
+                else:
+                    view = analyze(frame, stamp)
+                try:
+                    data = link.read(min(4096, link.in_waiting))
+                except (serial.SerialException, OSError):
+                    game.offline()
+                    raise SystemExit("Controller disconnected. Reconnect and restart.") from None
+                now = time.monotonic()
+                game.expire(now)
+                for line in lines.feed(data):
+                    game.receive(line, now, view)
+                if view and now-view.stamp>.15:
+                    view=None
+                if game.auto and now-last_send>=.04:
+                    link.write(command(follow(view,now)))
+                    last_send=now
+                cv2.imshow("V12 / camera game", draw(frame, view, game))
+                key=cv2.waitKey(10) & 255
+                if key in (ord("t"),ord("T")):
+                    if game.auto:
+                        link.write(command("-"))
+                        game.auto=False
+                    elif game.state=="READY" and game.ammo and view is not None:
+                        link.write(command("+"))
+                if key in (27, ord("q")):
+                    break
+        finally:
+            try:
+                link.write(command("-"))
+            except (serial.SerialException,OSError):
+                pass  # Nano watchdog also stops after 200 ms without updates.
+            camera.release()
+            cv2.destroyAllWindows()
+
+
+if __name__ == "__main__":
+    main()
+

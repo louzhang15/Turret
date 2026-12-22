@@ -1,0 +1,171 @@
+== assembly_access
+PASS 608 from inside 41 positions
+PASS Head down with horn 76 positions
+PASS Servo without horn from left 45 positions
+PASS Centre driver 1 positions
+PASS Nut and washer from rear 118 positions
+PASS Outside-in bolt and shims 55 positions
+PASS Right socket outside diameter 17.9 1 positions
+PASS Full reversed stack with cover 1 positions
+PASS Carrier with board 96 positions
+PASS Hall lead over edge 1 positions
+PASS Hall sensor and lead down before deck 26 positions
+PASS sensor envelope to rotating gear, minimum vertical gap mm 3.2
+PASS 16 x 8 central plug envelope at 31 bracket offsets
+Nominal clearance tests only. Tool swing, screw threads, wire ends, extra horn hardware and actual tolerances require physical tests.
+== axle_path
+PASS tip continuous segments 1
+PASS nut continuous segments 3
+PASS washer continuous segments 3
+PASS shank continuous segments 1
+PASS shims continuous segments 1
+PASS head continuous segments 1
+PASS bearing cover continuous segments 1
+PASS exported stack matches outside-in M8x35 assembly. Nominal fit only.
+== bearing_check
+6810_seat measured interface diameter 65.2
+6810_hub measured interface diameter 49.8
+Distance mm 37.45 maximum overlap mm² at z=-21 0.018276 positions with overlap 121
+Distance mm 37.6 maximum overlap mm² at z=-21 0.0 positions with overlap 0
+Distance mm 37.65 maximum overlap mm² at z=-21 0.0 positions with overlap 0
+Distance mm 37.8 maximum overlap mm² at z=-21 0.0 positions with overlap 0
+Distance mm 38.0 maximum overlap mm² at z=-21 0.0 positions with overlap 0
+Distance mm 38.35 maximum overlap mm² at z=-21 0.0 positions with overlap 0
+PASS seat coupons and modelled radial clearance for tested distances >= 37.60 mm. Check actual backlash, no guarantee of torque transfer.
+== bracket_access
+PASS x=-15 mm, deck -10.429 degrees, continuous 3 mm adjustment
+PASS x=+15 mm, deck +10.429 degrees, continuous 3 mm adjustment
+PASS vertical access, diameter 5.7 mm head and driver, M3 shank to bracket face
+== check
+Additional stationary parts ['Reload_key', 'dock', 'hw_fuse', 'hw_grommet', 'hw_hall_route', 'hw_key_hall', 'hw_key_magnet', 'hw_nano', 'hw_perfboard', 'hw_regulator', 'hw_tmc', 'key_cap']
+solids 42 static pairs 861
+seat R area mm2 692.23 coverage % 100.0
+seat L area mm2 692.23 coverage % 100.0
+head -30 (-59.0, -49.873066958946424, 6.643681509259338, 64.0, 150.358234217427, 158.39101615137756)
+head 0 (-59.0, -42.0, 79.0, 64.0, 172.0, 150.5)
+head 60 (-59.0, -50.391016151377556, 58.126933041053576, 64.0, 101.35631849074066, 258.358234217427)
+head_back -30 (-59.0, -53.47114317029974, 103.88526329025129, 59.0, -28.873066958946424, 143.49038105676658)
+head_back 0 (-59.0, -45.0, 79.0, 59.0, -42.0, 123.0)
+head_back 60 (-59.0, -35.49038105676658, 54.52885682970026, 59.0, 4.114736709748712, 79.12693304105358)
+hw_webcam -30 (-12.5, 3.1976299598254982, 124.53845725619897, 12.5, 11.354551753457208, 133.866660403028)
+hw_webcam 0 (-12.5, -6.699999809265137, 126.0, 12.5, -1.899999976158142, 134.0)
+hw_webcam 60 (-12.5, -25.86666040302798, 111.19762995982549, 12.5, -16.538457256198967, 119.3545517534572)
+camera_carrier -30 (-28.0, -15.552558883257653, 114.26217782947131, 28.0, 9.303591359203217, 129.21429293593945)
+camera_carrier 0 (-28.0, -22.0, 115.0, 28.0, -0.4000000059604645, 127.30000305175781)
+camera_carrier 60 (-28.0, -21.21429293593947, 92.44744111674234, 28.0, -6.262177829471312, 117.30359135920321)
+hw_led -30 (-2.9494168758392334, 142.76894069730372, 11.088946090298478, 2.9494168758392334, 152.02647382591223, 19.192591420015432)
+hw_led 0 (-2.9494168758392334, 170.60000610351562, 98.05000305175781, 2.9494168758392334, 179.1999969482422, 103.94999694824219)
+hw_led 60 (-2.9494168758392334, 88.80740857998457, 250.76894069730372, 2.9494168758392334, 96.91105390970152, 260.02647382591226)
+led_bezel -30 (-8.998221397399902, 140.95636945092346, 6.943596591206813, 8.998221397399902, 152.03482513420653, 23.732050807568896)
+led_bezel 0 (-8.998221397399902, 172.0, 92.0, 8.998221397399902, 174.39999389648438, 110.0)
+led_bezel 60 (-8.998221397399902, 84.2679491924311, 248.95636945092346, 8.998221397399902, 101.05640340879319, 260.0348251342065)
+Tilt and hub gauges passed
+Pan comparisons, violations and sample 6555 0 []
+gear finished
+Table 15-50 mm passed R
+Table 15-50 mm passed L
+Thread side, samples, maximum intersection mm3 R 153 0.0
+Thread side, samples, maximum intersection mm3 L 153 0.0
+head [-1.62404267e-03  2.75018809e+01 -2.32279128e+00] 119.20443202314696
+head_back [-1.82718140e-13 -4.35000000e+01 -7.11000984e+00] 19.302200302850565
+hw_webcam [ 1.18423793e-16 -4.29999989e+00  2.20000000e+01] 15
+camera_carrier [-3.11101492e-15 -8.80964085e+00  1.05978875e+01] 4.277844161112861
+hw_led [-2.04666196e-15  1.74341280e+02 -6.99999848e+00] 3
+led_bezel [-2.11085577e-14  1.73199997e+02 -7.00000000e+00] 0.6754488267915459
+Mass g, CG mm, static kgf cm, assumed stall/demand 166.45992531390195 [-1.16300115e-03  2.00440177e+01 -5.97848848e-01] 0.3338009510583369 2.0138712068594757
+wire []
+wire USB cable clearance 0.0
+M8 stack 0.0
+frame housing gap R 2.333343230568797
+frame housing gap L 2.3336151560623635
+wire to yoke 0.9716726389440548
+Key extraction 0-80 mm passed
+All assertions passed
+== compile
+avr-gcc -mmcu=atmega328p, Arduino AVR core 1.8.6, stand-in Servo header: no errors or warnings. Object only, not linked.
+== controller
+native controller simulation exit 0
+== frame_check
+1 14827 275583 0.2346 1.507 0.81 1.507 100.0
+0.5 59316 275591 0.23483 1.482 0.819 1.482 100.0
+0.3333333333333333 133509 275842 0.23477 1.744 0.815 1.744 100.0
+== generate_wiring
+PASS two sheets, Nano pin assignments, 16 microsteps, power parts and labels
+== key_fit
+PASS screw bite, pocket wall, magnet play 0.10
+PASS magnet path, blind floor, gap 2.70, cap insertion at 51 offsets and M2 pilot locations
+PASS Hall insertion plus lead corridor. Bench check polarity, potting, bends and switching distance.
+PASS 4 fuse and 3 regulator hole gauges. Verify actual copper and lead locations before drilling.
+== led_fit
+PASS front insertion, flange +/-0.25 and lens +/-0.25 mm, 41 bezel offsets
+PASS 2x M2x6, 3.6 mm engagement, 2.4 bottom reserve and 5.4 OD driver
+PASS two insulated 1.9 mm splice envelopes on 2.54 pitch through head and rear
+PASS two 1.30 OD gauges through hub beside 5 OD USB and 4 OD servo. Above-hub loop flex, strain relief, beam alignment and actual hardware require physical verification.
+== marker_loop
+PASS PDF page 24, ID 7, black square mm (80 including border) 60.11
+PASS 9 simulated starting positions to centre lock. No physical plant or latency model.
+== print_check
+clamps/Frame_x2.stl 275747.99
+clamps/Shoe_x2.stl 4963.41
+clamps/Nut_x2.stl 14499.42
+clamps/Spindle_x2.stl 44859.29
+stl/camera_carrier.stl 5613.97
+stl/base_plate.stl 222101.13
+stl/axle_spacer.stl 46.37
+stl/motor_bracket.stl 32019.69
+stl/dock.stl 21294.55
+stl/led_bezel.stl 531.85
+stl/V13_guide.stl 986.98
+stl/pan_gear.stl 22192.39
+stl/Panel.stl 29421.68
+stl/Handset_guide.stl 244.32
+stl/Reload_key.stl 43732.48
+stl/bearing_cover.stl 23761.14
+stl/turntable2.stl 351875.61
+stl/servo_cover.stl 19832.94
+stl/Console.stl 98139.28
+stl/pinion.stl 3202.57
+stl/yoke.stl 246792.96
+stl/key_cap.stl 7358.4
+stl/head.stl 156436.27
+stl/head_back.stl 15198.58
+stl/pan_housing.stl 451341.17
+fit-test/short_screw.stl 12500.12
+fit-test/6810_seat.stl 3662.76
+fit-test/6810_hub.stl 2811.14
+PASS 28 STL meshes, 10 static handset pairs, 169 stick attitudes
+== purchase_fit
+PASS Cat6 patch cable, 6.2 mm allowance, through both assembled guides
+PASS Watterott 15 x 25 footprint plus heatsink and socket within 32 high allocation
+PASS six 13 x 3.5 x 5 resistor envelopes on perfboard at 5.08 mm spacing
+PASS diode and optional ceramic placement envelopes. Mount bypass near sensor and check actual leads.
+== scoring
+test_serial_pipeline (test_integration.Integration.test_serial_pipeline) ... ok
+test_duplicate_replay (test_score.Tests.test_duplicate_replay) ... ok
+test_parser (test_score.Tests.test_parser) ... ok
+test_reload (test_score.Tests.test_reload) ... ok
+test_stale (test_score.Tests.test_stale) ... ok
+test_unplug (test_score.Tests.test_unplug) ... ok
+test_video (test_score.Tests.test_video) ... ok
+test_wrap (test_score.Tests.test_wrap) ... ok
+test_display (test_tracking.Tracking.test_display) ... ok
+test_loss (test_tracking.Tracking.test_loss) ... ok
+test_motion (test_tracking.Tracking.test_motion) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.447s
+
+OK
+== sealed_fit
+replacement interference mm3 0.0
+0.09 radial margin interference mm3 0.0
+inner shoulder contact region confirmed
+outer shoulder contact region confirmed
+PASS envelope and shoulder locations. Seller does not dimension the seals. Check actual race contact and drag.
+== spacer_fit
+PASS spacer bore 8.30, outside 11.50, thickness 1.00, matches 1.00 shim gap in the axle stack
+Contact area 49.8 mm2. Recheck axle play after 24 h, since printed plastic can creep.
+== step_check
+Handset 5 valid solids, max relative volume error 0.0002670653112848189
+V13 42 valid solids, max relative volume error 0.0005788814265734446
+STEP round-trip passed
