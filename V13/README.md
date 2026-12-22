@@ -4,7 +4,7 @@ V13 is a tabletop camera turret for a target game. It follows one printed marker
 
 Start with the [30-page illustrated guide](V13-assembly-guide.pdf). **From a finished V12, print only dock, Reload_key, key_cap and axle_spacer.** The other 24 print files are unchanged, and V13_guide is the V12 guide under a new name. Fit the LED after step 11 and before adding the camera. See p. 27 for the nose, p. 28 for tracking and pp. 29–30 for wiring.
 
-Open [V13.step](V13.step) and [Handset.step](Handset.step) separately. The [axle spacer](axle_spacer.step) has its own editable STEP file. Print only the STL files. Upload the V13 firmware even if V12 firmware is already on the board. This revision fixes homing and reports the control mode in each heartbeat. Pair controller/controller_v10 with the included V13 scoring app. Older firmware cannot track.
+Open [V13.step](V13.step) and [Handset.step](Handset.step) separately. The [axle spacer](axle_spacer.step) has its own editable STEP file. Print only the STL files in [stl](stl/), [clamps](clamps/) and [fit-test](fit-test/). The [V10 source geometry](build/inputs/V10/) is included for CAD rebuilds. Upload the V13 firmware even if V12 firmware is already on the board. This revision fixes homing and reports the control mode in each heartbeat. Pair controller/controller_v10 with the included V13 scoring app. Older firmware cannot track.
 
 **Controls** — Wait for READY and insert the key. Focus the video window and press T to follow a single printed marker 7. A missing or duplicate marker holds motion. Following can resume when one reappears. Use T or move the joystick to take over. Press the physical button to score. Remove and reinsert the key for three more attempts. Q exits. Disconnect power before servicing.
 

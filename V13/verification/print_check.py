@@ -1,4 +1,4 @@
-"""Check the printed meshes and handset. Run from V13."""
+"""Check the printed meshes and handset. Only inspect V13 print outputs, excluding the CAD inputs."""
 import numpy as np
 from pathlib import Path
 from itertools import combinations
@@ -10,12 +10,13 @@ def part(v):
  e=np.sort(i.reshape(-1,3)[:,[0,1,1,2,2,0]].reshape(-1,2))
  assert np.all(np.unique(e,axis=0,return_counts=True)[1]==2)
  return b
-files=list(Path('.').rglob('*.stl'))
+root = Path(__file__).resolve().parents[1]
+files = sorted(f for folder in ('stl', 'clamps', 'fit-test') for f in (root / folder).glob('*.stl'))
 assert len(files)==28,len(files)
 for f in files:
  v=np.fromfile(f,offset=84,dtype="3f4,(3,3)f4,u2")['f1']
- print(f,round(part(v).volume(),2))
-d={k:part(v) for k,v in np.load('verification/handset.npz').items()}
+ print(f.relative_to(root),round(part(v).volume(),2))
+d={k:part(v) for k,v in np.load(root / 'verification/handset.npz').items()}
 for a,b in combinations(d,2):
  assert (d[a]^d[b]).volume()<.001,(a,b)
 for a in range(-18,19,3):

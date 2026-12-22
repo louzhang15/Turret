@@ -2,10 +2,11 @@
 from pathlib import Path
 import cadquery as cq
 import numpy as np
-root=Path(__file__).resolve().parents[2]/'V10'
+INPUTS = Path(__file__).resolve().parent / "inputs" / "V10"
+
 def load(hand=False):
-    data=np.load(root/'verification'/('handset.npz' if hand else 'assembly.npz'))
-    solids=cq.importers.importStep(str(root/('Handset.step' if hand else 'V10.step'))).solids().vals()
+    data=np.load(INPUTS/'verification'/('handset.npz' if hand else 'assembly.npz'))
+    solids=cq.importers.importStep(str(INPUTS/('Handset.step' if hand else 'V10.step'))).solids().vals()
     bounds=[]
     for s in solids:
         b=s.BoundingBox()

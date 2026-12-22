@@ -65,9 +65,9 @@ The assembly_access.py script uses the saved meshes and a separate outside-in bo
 
 ## Rebuild
 
-The STEP and the four changed parts come from a fresh build. Unchanged parts keep their earlier meshes, and the fresh build matched their volumes within 0.001%. build/make.py includes the spacer. Running build/spacer.py separately refreshes its STL and STEP exports. V10 is in its own folder beside V13.
+The STEP and the four changed parts come from a fresh build. Unchanged parts keep their earlier meshes, and the fresh build matched their volumes within 0.001%. build/make.py includes the spacer. Running build/spacer.py separately refreshes its STL and STEP exports. The original [V10 geometry](build/inputs/V10/) is bundled inside the build directory. The print test scans only `stl/`, `clamps/` and `fit-test/` so the nine input meshes are excluded.
 
-Use Python 3.10 with CadQuery 2.7.0, NumPy, manifold3d, SciPy and scikit-fem. Keep the supplied V10 source inputs alongside V13. From their parent folder run the following without Python optimisation. Use a separate copy for a custom build so the supplied test record stays intact.
+Use Python 3.10 with CadQuery 2.7.0, NumPy, manifold3d, SciPy and scikit-fem. Keep `V13/build/inputs/V10/` intact. Run the following from the directory containing `V13/` without Python optimisation. Use a separate copy for a custom build so the supplied test record stays intact.
 
     python V13/build/head11.py
     python V13/build/drive11.py
