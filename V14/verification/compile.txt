@@ -1,0 +1,3 @@
+avr-g++ exit 0, sketch object without libraries:
+   text	   data	    bss	    dec	    hex	filename
+   3295	      0	     79	   3374	    d2e	s.o

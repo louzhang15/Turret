@@ -1,0 +1,22 @@
+test_serial_pipeline (test_integration.Integration.test_serial_pipeline) ... ok
+test_duplicate_replay (test_score.Tests.test_duplicate_replay) ... ok
+test_parser (test_score.Tests.test_parser) ... ok
+test_reload (test_score.Tests.test_reload) ... ok
+test_stale (test_score.Tests.test_stale) ... ok
+test_unplug (test_score.Tests.test_unplug) ... ok
+test_video (test_score.Tests.test_video) ... ok
+test_wrap (test_score.Tests.test_wrap) ... ok
+test_failure_blocks (test_tracking.People.test_failure_blocks) ... ok
+test_gate_timing (test_tracking.People.test_gate_timing) ... ok
+test_real_model (test_tracking.People.test_real_model) ... INFO: [environment.cc:36] Creating LiteRT environment with options
+test_aim_point_scales_with_the_card (test_tracking.Tracking.test_aim_point_scales_with_the_card) ... ok
+test_ambiguous_frame_cannot_score (test_tracking.Tracking.test_ambiguous_frame_cannot_score) ... ok
+test_display (test_tracking.Tracking.test_display) ... ok
+test_laser_permission (test_tracking.Tracking.test_laser_permission) ... ok
+test_loss (test_tracking.Tracking.test_loss) ... ok
+test_motion (test_tracking.Tracking.test_motion) ... ok
+test_recover_lost_reload_and_override (test_tracking.Tracking.test_recover_lost_reload_and_override) ... ok
+test_stale_frame_cannot_score (test_tracking.Tracking.test_stale_frame_cannot_score) ... ok
+test_trim (test_tracking.Tracking.test_trim) ... ok
+Ran 20 tests in 4.768s
+OK
