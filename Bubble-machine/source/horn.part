@@ -1,0 +1,16 @@
+partdown 2
+part "Servo horn" {
+  bought
+  designation "25 tooth aluminium disc horn, 20 mm"
+  material "6061-T6"
+  color "#c3c8cc"
+  sketch disc_plan on yz(45) { disc = circle(d: 20) }
+  disc = extrude(disc_plan, 3)
+  sketch hub_plan on yz(47) { hub = circle(d: 9.4) }
+  hub = extrude(hub_plan, 6.8)
+  sketch bore_plan on yz(54) { bore = circle(d: 6) }
+  bore = cut(bore_plan, depth: 4.2)
+  sketch screw_plan on yz(48) { screws = spin(circle(d: 3.2, center: [7, 0]), count: 4) }
+  screws = cut(screw_plan, depth: 4)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
