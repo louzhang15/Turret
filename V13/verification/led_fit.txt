@@ -1,0 +1,4 @@
+PASS front insertion, flange +/-0.25 and lens +/-0.25 mm, 41 bezel offsets
+PASS 2x M2x6, 3.6 mm engagement, 2.4 bottom reserve and 5.4 OD driver
+PASS two insulated 1.9 mm splice envelopes on 2.54 pitch through head and rear
+PASS two 1.30 OD gauges through hub beside 5 OD USB and 4 OD servo. Above-hub loop flex, strain relief, beam alignment and actual hardware require physical verification.

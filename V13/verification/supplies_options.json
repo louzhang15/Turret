@@ -1,0 +1,50 @@
+{
+  "40": {
+    "name": "UL2468 stranded 2 × 18 AWG red/black • ft",
+    "qty": 4,
+    "price": 0.76,
+    "url": "https://leeselectronic.com/en/product/211803-2-core-wire-awg18-r-b-colour.html",
+    "vendor": "Lee’s Electronic",
+    "note": "PID 211803. Four feet of paired wire gives 1.22 m per colour. Stationary DC supply wiring only. Check terminal fit."
+  },
+  "41": {
+    "name": "UL1007 yellow stranded 22 AWG • 50 ft",
+    "qty": 1,
+    "price": 4.99,
+    "url": "https://x2robotics.ca/wires/stranded-wire-yellow-22-awg-50-feet?limit=75",
+    "vendor": "X2 Robotics",
+    "note": "0502, sale. 15 m copper, 1.6 mm OD. Label both ends. Use for fixed signal runs, keep original flexible servo harness through joint."
+  },
+  "43": {
+    "name": "Q2-F3X heat shrink 1/8 inch • 1 m",
+    "qty": 1,
+    "price": 0.99,
+    "url": "https://x2robotics.ca/robot-parts/tools-and-equipment/heat-shrink-1-8-inch-x-1m?limit=75",
+    "vendor": "X2 Robotics",
+    "note": "0156, sale. 3:1 tubing for 1.1–3.1 mm connections. Check larger lugs before purchase. Use separate small tubing for LED."
+  },
+  "44": {
+    "name": "Lead-free solder Sn99.3Cu0.7 • 17 g",
+    "qty": 1,
+    "price": 2.99,
+    "url": "https://x2robotics.ca/specials/soldering-tools/soldering-tools/solder-lead-free-17g-tube",
+    "vendor": "X2 Robotics",
+    "note": "0600, sale. Resin core 1 mm electronics solder. Use ventilation and an appropriate iron."
+  },
+  "45": {
+    "name": "J-B Weld 50112CAN ClearWeld • 25 mL",
+    "qty": 1,
+    "price": 10.99,
+    "url": "https://surplustek.ca/en/j-b-weld-50112can-clearweld-quick-setting-epoxy-syringe",
+    "vendor": "Surplustek",
+    "note": "Retain V12 epoxy. Check magnet retention and adhesion to a printed sample after full cure."
+  },
+  "46": {
+    "name": "Budget PETG • grey 1.75 mm, 1 kg with spool",
+    "qty": 2,
+    "price": 12.99,
+    "url": "https://3dprintingcanada.com/pages/filament",
+    "vendor": "3D Printing Canada",
+    "note": "Select grey PETG 1 kg with spool at catalogue sale. Slice first including supports. Verify adhesion, creep and grip under load. No published strength parity to ELEGOO Pro."
+  }
+}

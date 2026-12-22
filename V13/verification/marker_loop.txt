@@ -1,0 +1,2 @@
+PASS PDF page 24, ID 7, black square mm (80 including border) 60.11
+PASS 9 simulated starting positions to centre lock. No physical plant or latency model.

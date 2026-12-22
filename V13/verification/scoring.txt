@@ -1,0 +1,16 @@
+test_serial_pipeline (test_integration.Integration.test_serial_pipeline) ... ok
+test_duplicate_replay (test_score.Tests.test_duplicate_replay) ... ok
+test_parser (test_score.Tests.test_parser) ... ok
+test_reload (test_score.Tests.test_reload) ... ok
+test_stale (test_score.Tests.test_stale) ... ok
+test_unplug (test_score.Tests.test_unplug) ... ok
+test_video (test_score.Tests.test_video) ... ok
+test_wrap (test_score.Tests.test_wrap) ... ok
+test_display (test_tracking.Tracking.test_display) ... ok
+test_loss (test_tracking.Tracking.test_loss) ... ok
+test_motion (test_tracking.Tracking.test_motion) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.447s
+
+OK

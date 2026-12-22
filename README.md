@@ -1,5 +1,7 @@
 # Laser-dot tracking turret
 
+**Newest version: [V13 camera game](V13/README.md)**, with its [assembly guide](V13/V13-assembly-guide.pdf), [parts list](V13/V13-Canada.xlsx) and [wiring](V13/controller/V13-wiring.pdf). Everything below describes the earlier v4 design.
+
 A table-clamped camera pan-tilt head. A laptop runs YOLO on the webcam image. An Arduino Nano turns the head with a NEMA17 (pan) and an MG90S servo (tilt). It switches on a Class 2 laser dot when the target sits in the image centre.
 
 ![assembly](docs/assembly_iso.png)

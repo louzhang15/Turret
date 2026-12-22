@@ -1,0 +1,2 @@
+PASS spacer bore 8.30, outside 11.50, thickness 1.00, matches 1.00 shim gap in the axle stack
+Contact area 49.8 mm2. Recheck axle play after 24 h, since printed plastic can creep.

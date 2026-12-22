@@ -1,0 +1,4 @@
+PASS screw bite, pocket wall, magnet play 0.10
+PASS magnet path, blind floor, gap 2.70, cap insertion at 51 offsets and M2 pilot locations
+PASS Hall insertion plus lead corridor. Bench check polarity, potting, bends and switching distance.
+PASS 4 fuse and 3 regulator hole gauges. Verify actual copper and lead locations before drilling.

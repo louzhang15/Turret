@@ -1,0 +1,14 @@
+PASS 608 from inside 41 positions
+PASS Head down with horn 76 positions
+PASS Servo without horn from left 45 positions
+PASS Centre driver 1 positions
+PASS Nut and washer from rear 118 positions
+PASS Outside-in bolt and shims 55 positions
+PASS Right socket outside diameter 17.9 1 positions
+PASS Full reversed stack with cover 1 positions
+PASS Carrier with board 96 positions
+PASS Hall lead over edge 1 positions
+PASS Hall sensor and lead down before deck 26 positions
+PASS sensor envelope to rotating gear, minimum vertical gap mm 3.2
+PASS 16 x 8 central plug envelope at 31 bracket offsets
+Nominal clearance tests only. Tool swing, screw threads, wire ends, extra horn hardware and actual tolerances require physical tests.

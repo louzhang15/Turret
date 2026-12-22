@@ -1,0 +1,11 @@
+Console True 1
+Panel True 1
+hw_stick True 1
+hw_trigger True 1
+pan_housing True 1
+Reload_key True 1
+key_cap True 1
+hw_key_hall True 1
+hw_key_magnet True 1
+PASS 2 nut seats and shank paths
+PASS 21 stationary pairs

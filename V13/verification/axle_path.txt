@@ -1,0 +1,8 @@
+PASS tip continuous segments 1
+PASS nut continuous segments 3
+PASS washer continuous segments 3
+PASS shank continuous segments 1
+PASS shims continuous segments 1
+PASS head continuous segments 1
+PASS bearing cover continuous segments 1
+PASS exported stack matches outside-in M8x35 assembly. Nominal fit only.
