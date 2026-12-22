@@ -29,10 +29,6 @@ On the left, the red line follows the detected card while the crosshair is still
 
 The laser stays off when a person is detected, the card is lost or duplicated, the key is out, or the head points above level. It adds about C$44 of parts and two printed parts. V14 has passed computer checks only, like V13.
 
-## Bubble machine
-
-[The bubble machine](Bubble-machine/README.md) is a separate design with a round head and no laser. It follows the same printed card and blows bubbles toward it. The folder has the 3D model, print files and [parts list](Bubble-machine/PARTS.md). It is CAD only so far, and its ESP32 code is not written yet.
-
 ## How it works
 
 The USB camera sends video to the laptop. OpenCV finds the corners of ArUco marker 7 and measures how far its centre is from the crosshair. In follow mode, the app sends small pan and tilt commands over USB to an Arduino Nano.
@@ -66,5 +62,4 @@ Before connecting power, confirm the 12 V adapter is centre-positive. Check magn
 - **[V13](V13/)** is the current game. Open the [turret](V13/V13.step), [handset](V13/Handset.step) and [axle spacer](V13/axle_spacer.step) in a STEP viewer.
   The [CAD inputs](V13/build/inputs/V10/) needed to [rebuild V13](V13/VALIDATION.md) are included in the build folder.
 - **[V14](V14/README.md)** is the laser upgrade for V13. It has its own firmware, camera app, two prints and STEP files.
-- **[Bubble machine](Bubble-machine/README.md)** is the card-following bubble machine. It shares only the printed card with V13.
 - **[V4](V4/README.md)** is the archived design. Its CAD, print exports, firmware and host software are separate from the V13 build.
