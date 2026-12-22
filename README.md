@@ -1,62 +1,54 @@
-# Marker-tracking camera turret
+# V13 · Marker-tracking camera turret
 
-This is a 3D printed tabletop turret for a camera target game. It clamps to a table, turns and tilts a small camera, and follows a printed target card. The player aims at the card, presses a button and scores points on a laptop.
+A 3D-printed tabletop game with a wired joystick, a USB camera and a magnetic reload key. Aim by hand or let the camera follow a printed target. You get three attempts to line up the crosshair and press the score button.
 
-It is meant to be printed and assembled at home from C$199.29 of listed parts, before tax and shipping. It fires nothing. The light on the nose is a red LED, and the "laser beam" is drawn on the laptop screen.
+[**Build guide**](V13/V13-assembly-guide.pdf) · [Canadian parts list](V13/V13-Canada.xlsx) · [3D assembly](V13/V13.step) · [Wiring](V13/controller/V13-wiring.pdf) · [Game setup](V13/scoring/README.md)
 
-**Newest version: [V13](V13/README.md)** | [Assembly guide](V13/V13-assembly-guide.pdf) | [Parts list](V13/V13-Canada.xlsx) | [Wiring](V13/controller/V13-wiring.pdf) | [Firmware](V13/controller/README.md) | [Game app](V13/scoring/README.md)
+![V13 CAD views showing the table clamps, joystick and score button, USB camera, tilt pivot, rotating base, red LED and side-loading key](V13/images/v13-overview.png)
 
-## What it does
+**Build status** — The CAD, firmware and scoring software have passed [computer-based checks](V13/VALIDATION.md). Physical assembly and powered operation remain unverified. The pictures are CAD renders and simulated game screens.
 
-| Function | How it works |
-|---|---|
-| Turn and tilt | A stepper motor pans about 145° each way. A servo tilts from 20° down to 30° up. |
-| Manual aiming | A wired hand controller has a joystick for movement and a button for scoring. |
-| Target following | Press T on the laptop and the turret keeps one printed marker, number 7, centred in the camera view. It follows no other object. |
-| Lock light | The red LED turns on when the marker is centred. |
-| Scoring | Pressing the button uses one attempt. It scores when the on-screen cross is on the marker. |
-| Reload key | Each round has three attempts. Pulling out the magnetic key and putting it back restores them. |
-| Homing | At startup the turret finds its centre position with a magnet and a sensor. |
-| Stopping | Following stops moving if the marker disappears or a second one appears. Moving the joystick takes over at once. |
-| Table mounting | Two printed clamps hold tabletops 15 to 50 mm thick, with no drilling. |
+## Play a round
 
-## How it fits together
+1. **Set up the card.** Print [marker 7](V13/scoring/marker-7.svg) at 100% scale. The square measures 80 mm including its white border. Mount it flat on a stand and keep people clear of the moving head.
+2. **Aim.** Wait for `READY`, insert the key and move the joystick. Press **T** in the camera window to follow the card. Moving the joystick takes back manual control.
+3. **Score.** Press the orange button when the yellow crosshair is on the marker. Each valid press spends one attempt. A hit earns one point.
+4. **Reload.** Pull the key fully out of its side dock and slide it back in to restore three attempts. Press **Q** or **Esc** to quit.
 
-1. The camera sends video to the laptop over USB.
-2. The laptop app finds the marker and sends small movement commands to an Arduino Nano.
-3. The Nano drives the motors, reads the hand controller and key, and reports each button press.
-4. The laptop shows the video, the drawn beam, the attempts left and the score.
+![Simulated V13 display. Left, the camera follows an off-centre card with three attempts available. Right, a centred button press earns the first point and leaves two attempts.](V13/images/v13-round.png)
 
-## Status
+On the left, the red line follows the detected card while the crosshair is still off target. On the right, the player has centred the card and scored. **The crosshair determines the hit.** The line is drawn on the laptop. The physical red LED lights on centre lock and flashes on a manual attempt. V13 has no laser or projectile mechanism.
 
-The V13 design passes its fit checks, controller simulation and scoring tests on a computer. It has not been built or powered yet. Read the [V13 notes](V13/README.md) and [test record](V13/VALIDATION.md) before buying parts.
+## How it works
 
-Use printed target cards on a stand, never a person. Keep hands and faces away from the moving head.
+The USB camera sends video to the laptop. OpenCV finds the corners of ArUco marker 7 and measures how far its centre is from the crosshair. In follow mode, the app sends small pan and tilt commands over USB to an Arduino Nano.
 
----
+![Exploded CAD views. The turntable sits over a bearing, gears and stepper motor. A Hall sensor in the side dock detects a magnet sealed in the reload key.](V13/images/v13-mechanics.png)
 
-## Rebuild the game
+| Component | Role |
+| --- | --- |
+| Pan drive | A NEMA 17 stepper turns the base through a 4∶1 gear reduction. Firmware limits travel to 145° either side of centre. |
+| Tilt pivot | An MG90S servo moves the camera from 20° down to 30° up. |
+| Magnetic key | A Hall sensor in the dock detects the sealed magnet. The Nano restores attempts after removal and reinsertion. A separate sensor establishes pan home at startup. |
+| Camera and controller | The app checks alignment when it receives a button press. Tracking alone never awards points. |
 
-Keep the V10 input folder beside V13. Use [the rebuild instructions](V13/VALIDATION.md) to regenerate all 28 print files and the three STEP files. If you have already printed V13, no new prints are required. Update the Nano firmware and camera app together. Confirm centre-positive polarity on the new 3 A adapter before use.
+If the card disappears or a duplicate appears, the app asks the head to hold position. Following can resume when one card returns. If the camera feed fails or a frame is older than 150 ms, press **T** to re-enable following after recovery. The Nano independently leaves follow mode after 200 ms without commands.
 
-## Earlier version: v4 laser-dot tracker
+## Build V13
 
-The folders below belong to the older v4 design, which used a different camera program and a real Class 2 laser dot. V13 does not use them.
+**Estimated parts cost is C$199.29** before tax and delivery, assuming you have a laptop, a printer and basic tools. Check current prices and shipping before ordering. Allow at least **236 × 220 × 214 mm** of usable print space plus slicer margins. The reference slice uses about **2.41 kg of PETG** including supports and test prints.
 
-A table-clamped camera pan-tilt head. A laptop runs YOLO on the webcam image. An Arduino Nano turns the head with a NEMA17 (pan) and an MG90S servo (tilt). It switches on a Class 2 laser dot when the target sits in the image centre.
+| Step | Files and instructions |
+| --- | --- |
+| 1. Check fit and cost | [Build notes](V13/README.md) · [Parts and suppliers](V13/V13-Canada.xlsx) · [Printable fit tests](V13/fit-test/) |
+| 2. Print and assemble | [Illustrated guide](V13/V13-assembly-guide.pdf) · [Print one of each main part](V13/stl/) · [Print two of each clamp part](V13/clamps/) |
+| 3. Wire and calibrate | [Wiring diagram](V13/controller/V13-wiring.pdf) · [Nano setup](V13/controller/README.md) · [Firmware sketch](V13/controller/controller_v10/controller_v10.ino) |
+| 4. Start the game | [Camera app and controls](V13/scoring/README.md) · [Target card](V13/scoring/marker-7.svg) |
 
-![assembly](docs/assembly_iso.png)
+Before connecting power, confirm the 12 V adapter is centre-positive. Check magnet retention, clamp grip and cable movement with power disconnected. Follow the commissioning sequence on page 22 of the guide.
 
-| Folder | What |
-|---|---|
-| `cad/laser_tracker.py` | Parametric CadQuery model. Every size is in `P` at the top. |
-| `cad/test_cad.py` | 11 CAD checks: `python test_cad.py` |
-| `cad/render.py` | Redraws `docs/assembly_iso.png` |
-| `exports/step/` | One STEP per part, laid in print orientation. Opens in SolidCraft and SolidWorks. |
-| `exports/laser_tracker_assembly.step` | All parts and hardware stand-ins in place |
-| `exports/stl/`, `exports/3mf/` | Print files for Bambu Studio |
-| `firmware/laser_tracker/` | Arduino Nano sketch (needs AccelStepper) |
-| `host/track.py` | Laptop YOLO tracker |
-| `docs/build_notes.md` | Printing, hardware, wiring, assembly and safety |
+## Design files and versions
 
-To regenerate the files: `pip install cadquery`, then `cd cad`, `python laser_tracker.py` and `python test_cad.py`.
+- **[V13](V13/)** is the current game. Open the [turret](V13/V13.step), [handset](V13/Handset.step) and [axle spacer](V13/axle_spacer.step) in a STEP viewer.
+- **[V10](V10/)** contains source geometry needed to [rebuild V13](V13/VALIDATION.md). Keep the two folders side by side.
+- **[V4](V4/README.md)** is the archived design. Its CAD, print exports, firmware and host software are separate from the V13 build.
