@@ -1,0 +1,12 @@
+partdown 2
+part "Pan bearing 6810" {
+  bought
+  designation "6810-2RS 50 x 65 x 7"
+  color "#a9b0b5"
+  sketch plan on xy(64) { races = circle(d: 65) - circle(d: 50) }
+  races = extrude(plan, 7)
+  sketch seal_plan on races.top { groove = circle(d: 60.5) - circle(d: 54.5) }
+  seal = cut(seal_plan, depth: 0.5)
+  mass 52 g
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

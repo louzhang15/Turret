@@ -1,0 +1,14 @@
+partdown 2
+part "Bubble fan" {
+  bought
+  designation "30 x 30 x 10 mm fan, 5 V"
+  color "#6a6f75"
+  sketch frame_plan on xz(7) { frame_out = rect(30, 30, corner: 2) - circle(d: 28) - repeat(circle(d: 3.2), at: [[-12, -12], [-12, 12], [12, -12], [12, 12]]) }
+  frame_body = extrude(frame_plan, 10)
+  sketch strut_plan on xz(7) { struts = spin(rect(2.4, 14.2, center: [0, 7.2]), count: 4) }
+  struts = extrude(strut_plan, 2)
+  sketch core_plan on xz(7) { core = circle(d: 14) }
+  core = extrude(core_plan, 2)
+  mass 5 g
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

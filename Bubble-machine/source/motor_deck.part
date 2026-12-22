@@ -1,0 +1,26 @@
+partdown 2
+part "Motor deck" {
+  material "PETG"
+  color "#87939c"
+  made by print(walls: 4, infill: 30)
+  or made by print(process: "SLS"), material "PA12"
+  // Holds the stepper above the floor. Prints flat with its posts up.
+  sketch plan on xy(45) {
+    plate = rect(56, 74, center: [45, 0], corner: 8)
+    pilot = circle(d: 22.6, center: [42.5, 0])
+    outline = plate - pilot
+  }
+  deck = extrude(plan, 4)
+  sketch post_plan on xy(4) { posts = repeat(circle(d: 10), at: [[24, 30], [24, -30], [66, 30], [66, -30]]) }
+  posts = extrude(post_plan, 42)
+  post_screws = hole(posts.bottom, at: [[24, -30], [24, 30], [66, -30], [66, 30]], d: 2.6, depth: 14)
+  // NEMA 17 bolt pattern, slotted 1 mm each way to set the gear mesh.
+  sketch slot_plan on deck.top {
+    a = slot(from: [26, 15.5], to: [28, 15.5], width: 3.4)
+    b = slot(from: [57, 15.5], to: [59, 15.5], width: 3.4)
+    c = slot(from: [26, -15.5], to: [28, -15.5], width: 3.4)
+    d = slot(from: [57, -15.5], to: [59, -15.5], width: 3.4)
+  }
+  motor_slots = cut(slot_plan)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,33 @@
+partdown 2
+part "Head back cover" {
+  material "PETG"
+  color "#2f9c90"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+  // The head is a drum about the tilt axis, so it keeps the same gap at every tilt.
+  sketch drum_plan on xy {
+    half = path([-48, 0], line([-48, 44]), arc([-28, 64], center: [-28, 44], way: cw), line([28, 64]), arc([48, 44], center: [28, 44], way: cw), line([48, 0]))
+  }
+  drum = revolve(drum_plan, axis: x)
+  sketch core_plan on xy {
+    half = path([-44, 0], line([-44, 45]), arc([-28, 61], center: [-28, 45], way: cw), line([28, 61]), arc([44, 45], center: [28, 45], way: cw), line([44, 0]))
+  }
+  core = cut(core_plan, axis: x)
+  back_only = cut(above: xz(-30.2))
+  sketch post_plan on xz(-30.2) { posts = rect(18, 10, center: [-37, 36], corner: 2) + rect(18, 10, center: [37, 36], corner: 2) + rect(13, 10, center: [-39.5, -38], corner: 2) + rect(13, 10, center: [39.5, -38], corner: 2) }
+  posts = extrude(post_plan, 34, down: true)
+  // Trim the posts to the round outside.
+  trimmed = cut(drum_plan, axis: x, outside: true)
+  sketch screw_plan on xz(-28) { screws = repeat(circle(d: 3.4), at: [[-34, 36], [34, 36], [-38.5, -38], [38.5, -38]]) }
+  screws = cut(screw_plan, depth: 60)
+  sketch head_plan on xz(-35.2) { heads = repeat(circle(d: 6.4), at: [[-34, 36], [34, 36], [-38.5, -38], [38.5, -38]]) }
+  head_wells = cut(head_plan, depth: 40)
+  // Louvres feed air to the fan. They sit high, above the soap line.
+  sketch vent_plan on xz(-46) { vents = repeat(slot(from: [-20, 0], to: [20, 0], width: 4), at: row(from: [0, -6], to: [0, 28], count: 5)) }
+  louvres = cut(vent_plan, depth: 30)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat_a = place(origin: [-34, 35.2, 36], z: [0, 1, 0])
+  frame seat_b = place(origin: [34, 35.2, 36], z: [0, 1, 0])
+  frame seat_c = place(origin: [-38.5, 35.2, -38], z: [0, 1, 0])
+  frame seat_d = place(origin: [38.5, 35.2, -38], z: [0, 1, 0])
+}
