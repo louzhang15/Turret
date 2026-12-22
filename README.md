@@ -23,6 +23,10 @@ Extract the ZIP and open `START-HERE.txt` for the print checklist. The kit inclu
 
 On the left, the red line follows the detected card while the crosshair is still off target. On the right, the player has centred the card and scored. **The crosshair determines the hit.** The line is drawn on the laptop. The physical red LED lights on centre lock and flashes on a manual attempt. V13 has no laser or projectile mechanism.
 
+## Bubble machine
+
+[The bubble machine](Bubble-machine/README.md) is a separate design with a round head and no laser. It follows the same printed card and blows bubbles toward it. The folder has the 3D model, print files and [parts list](Bubble-machine/PARTS.md). It is CAD only so far, and its ESP32 code is not written yet.
+
 ## How it works
 
 The USB camera sends video to the laptop. OpenCV finds the corners of ArUco marker 7 and measures how far its centre is from the crosshair. In follow mode, the app sends small pan and tilt commands over USB to an Arduino Nano.
@@ -55,4 +59,5 @@ Before connecting power, confirm the 12 V adapter is centre-positive. Check magn
 
 - **[V13](V13/)** is the current game. Open the [turret](V13/V13.step), [handset](V13/Handset.step) and [axle spacer](V13/axle_spacer.step) in a STEP viewer.
   The [CAD inputs](V13/build/inputs/V10/) needed to [rebuild V13](V13/VALIDATION.md) are included in the build folder.
+- **[Bubble machine](Bubble-machine/README.md)** is the card-following bubble machine. It shares only the printed card with V13.
 - **[V4](V4/README.md)** is the archived design. Its CAD, print exports, firmware and host software are separate from the V13 build.

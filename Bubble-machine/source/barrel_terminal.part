@@ -1,0 +1,15 @@
+partdown 2
+part "Barrel screw terminal" {
+  bought
+  designation "5.5 x 2.1 mm barrel socket to screw terminal"
+  color "#2c2f33"
+  // rough: outside size. Foam tape holds it to the floor.
+  sketch plan on yz(-40) { body = rect(14, 11, center: [55, 10.5], corner: 1.5) }
+  body = extrude(plan, 26)
+  sketch neck_plan on body.right { neck = circle(d: 10, center: [55, 10.5]) }
+  neck = extrude(neck_plan, 11)
+  sketch hole_plan on neck.right { socket = circle(d: 5.5, center: [55, 10.5]) }
+  socket = cut(hole_plan, depth: 9)
+  mass 8 g
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

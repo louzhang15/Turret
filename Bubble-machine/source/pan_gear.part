@@ -1,0 +1,19 @@
+partdown 2
+part "Pan gear" {
+  material "PETG"
+  color "#f08a3c"
+  made by print(walls: 5, infill: 40)
+  or made by print(process: "SLS"), material "PA12"
+  param teeth: count = 68 in 60..72 "Teeth"
+  // Four to one with the pinion. Its raised ring clamps the inner race of the bearing.
+  sketch plan on xy(52) {
+    teeth_outline = gear(teeth, module: 1, backlash: 0.15)
+    bore = circle(d: 34)
+    outline = teeth_outline - bore
+  }
+  wheel = extrude(plan, 8)
+  sketch ring_plan on wheel.top { ring_out = circle(d: 56) - circle(d: 34) }
+  clamp_ring = extrude(ring_plan, 4)
+  hub_screws = hole(wheel.bottom, at: ring(center: [0, 0], d: 42, count: 4, start: 45 deg), d: 3.4, counterbore_d: 6.2, counterbore_depth: 4)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

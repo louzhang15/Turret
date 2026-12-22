@@ -1,0 +1,21 @@
+partdown 2
+part "Soap tray" {
+  material "PETG"
+  color "#d7dde0"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  param wall: length = 2.4 in 2..4 "Wall thickness"
+  // Holds the soap under the wheel. The sloped front follows the round head.
+  sketch side_plan on yz(-32) {
+    outline = polygon([[-36, -23], [-36, -40], [-29, -48], [22, -48], [22, -23]], corner: [0, 3, 3, 3, 0])
+  }
+  body = extrude(side_plan, 64)
+  hollow = shell(open: body.top, wall: wall)
+  // Rims that ride on the rails in the head.
+  sketch rim_plan on xy(-26) { rims = rect(8, 39, center: [-35.5, 2.5]) + rect(8, 39, center: [35.5, 2.5]) }
+  rims = extrude(rim_plan, 3)
+  // Fill line, 8.5 below the rim.
+  sketch mark_plan on yz(-31.5) { mark = rect(20, 0.8, center: [-8, -31.5]) }
+  fill_line = cut(mark_plan, depth: 0.5)
+  frame o = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
