@@ -1,0 +1,18 @@
+<mujoco model="V13_bubble">
+  <compiler angle="radian"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+  <worldbody>
+    <body name="pan_stage" pos="0 0 0">
+      <joint name="pan" type="hinge" axis="0 0 1" range="-2.53 2.53" damping="0.08"/>
+      <inertial pos="0.002331 0.000376 0.033762" mass="0.60258" fullinertia="1.854809e-03 3.146359e-03 3.153395e-03 7.150297e-06 -8.936993e-05 -1.696562e-06"/>
+      <body name="tilt_stage" pos="0 0 0.108">
+        <joint name="tilt" type="hinge" axis="1 0 0" range="-0.35 0.52" damping="0.04"/>
+        <inertial pos="0.001048 0.002489 0.010598" mass="0.50965" fullinertia="1.747830e-03 1.917865e-03 1.588955e-03 4.387705e-05 1.322357e-05 1.013635e-05"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="pan_act" joint="pan" kp="18.0" kv="3.5" forcerange="-2.0 2.0"/>
+    <position name="tilt_act" joint="tilt" kp="12.0" kv="1.8" forcerange="-3.0 3.0"/>
+  </actuator>
+</mujoco>

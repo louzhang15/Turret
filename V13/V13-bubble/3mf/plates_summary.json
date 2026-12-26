@@ -1,0 +1,177 @@
+{
+  "printer": "Bambu Lab A1 (256x256x256 mm, 0.4mm nozzle, Textured PEI)",
+  "filament": "ELEGOO Rapid PETG Black (2 x 1000g rolls = 2000g confirmed)",
+  "est_print_now_g": 2606.0,
+  "est_all_plates_g": 2690.0,
+  "plates": [
+    {
+      "plate": "Plate_01_Fit_Tests_PRINT_FIRST.3mf",
+      "category": "PRINT NOW",
+      "part_count": 9,
+      "parts": [
+        "6810_hub",
+        "axle_spacer",
+        "short_screw",
+        "sensm10_pocket_coupon",
+        "pinion_shaft_coupon",
+        "hall_pocket_coupon",
+        "fastener_insert_coupon",
+        "c270_clip_coupon",
+        "6810_seat"
+      ],
+      "max_z_mm": 38.0,
+      "solid_volume_cm3": 53.66,
+      "est_petg_g": 58.0,
+      "note": "8 fit coupons + axle_spacer (0.20mm, 5 walls, no support)"
+    },
+    {
+      "plate": "Plate_02_Base_Plate.3mf",
+      "category": "PRINT NOW",
+      "part_count": 1,
+      "parts": [
+        "base_plate"
+      ],
+      "max_z_mm": 13.0,
+      "solid_volume_cm3": 222.1,
+      "est_petg_g": 240.0,
+      "note": "0.20mm, 5 walls, 35% gyroid, no support"
+    },
+    {
+      "plate": "Plate_03_Pan_Housing.3mf",
+      "category": "PRINT NOW",
+      "part_count": 1,
+      "parts": [
+        "pan_housing"
+      ],
+      "max_z_mm": 95.0,
+      "solid_volume_cm3": 448.02,
+      "est_petg_g": 484.0,
+      "note": "0.20mm, 5 walls, 35% gyroid, local support at dock port"
+    },
+    {
+      "plate": "Plate_04_Turntable.3mf",
+      "category": "PRINT NOW",
+      "part_count": 1,
+      "parts": [
+        "turntable2"
+      ],
+      "max_z_mm": 33.0,
+      "solid_volume_cm3": 351.88,
+      "est_petg_g": 380.0,
+      "note": "0.20mm, 5 walls, 35% gyroid, deck down"
+    },
+    {
+      "plate": "Plate_05_Gears_0p12mm.3mf",
+      "category": "PRINT NOW",
+      "part_count": 2,
+      "parts": [
+        "pan_gear",
+        "pinion"
+      ],
+      "max_z_mm": 18.0,
+      "solid_volume_cm3": 25.39,
+      "est_petg_g": 27.0,
+      "note": "0.12mm layers, 5 walls, 100% infill, 0.15mm EF comp"
+    },
+    {
+      "plate": "Plate_06_Yoke_and_Covers.3mf",
+      "category": "PRINT NOW",
+      "part_count": 3,
+      "parts": [
+        "yoke",
+        "servo_cover",
+        "bearing_cover"
+      ],
+      "max_z_mm": 117.99,
+      "solid_volume_cm3": 290.39,
+      "est_petg_g": 313.0,
+      "note": "0.20mm, 5-6 walls, local support at bearing/servo bosses"
+    },
+    {
+      "plate": "Plate_07_Trunnion_Bridge_Bracket_Tray.3mf",
+      "category": "PRINT NOW",
+      "part_count": 5,
+      "parts": [
+        "tilt_trunnion_frame",
+        "led_bezel_bubble",
+        "elec_adapter_tray",
+        "motor_bracket",
+        "camera_bridge"
+      ],
+      "max_z_mm": 68.0,
+      "solid_volume_cm3": 141.95,
+      "est_petg_g": 153.0,
+      "note": "0.16-0.20mm, 5 walls, 40% gyroid (trunnion/bridge/bracket)"
+    },
+    {
+      "plate": "Plate_08_Handset_Dock_Key_Guides.3mf",
+      "category": "PRINT NOW",
+      "part_count": 7,
+      "parts": [
+        "Console",
+        "Handset_guide",
+        "V13_guide",
+        "key_cap",
+        "Reload_key",
+        "dock",
+        "Panel"
+      ],
+      "max_z_mm": 48.0,
+      "solid_volume_cm3": 200.57,
+      "est_petg_g": 217.0,
+      "note": "0.20mm (0.16mm guides/key/cap), 4-5 walls"
+    },
+    {
+      "plate": "Plate_09_Table_Clamps_x2.3mf",
+      "category": "PRINT NOW",
+      "part_count": 8,
+      "parts": [
+        "Frame_1",
+        "Shoe_2",
+        "Shoe_1",
+        "Nut_2",
+        "Nut_1",
+        "Spindle_2",
+        "Spindle_1",
+        "Frame_2"
+      ],
+      "max_z_mm": 101.0,
+      "solid_volume_cm3": 680.14,
+      "est_petg_g": 734.0,
+      "note": "0.16-0.20mm, 6 walls, 70-100% infill, unmirrored x2"
+    },
+    {
+      "plate": "Plate_10_CONDITIONAL_Sensors_and_Cam.3mf",
+      "category": "CONDITIONAL",
+      "part_count": 6,
+      "parts": [
+        "dock_hall_carrier_SENSM10",
+        "home_hall_carrier_TO92",
+        "home_hall_carrier_SENSM10",
+        "dock_hall_carrier_TO92",
+        "camera_mount_5733",
+        "camera_mount_c270"
+      ],
+      "max_z_mm": 26.0,
+      "solid_volume_cm3": 29.45,
+      "est_petg_g": 32.0,
+      "note": "Print ONLY the carrier/mount matching confirmed Hall PCB & camera"
+    },
+    {
+      "plate": "Plate_11_HOLD_Universal_Cradle_Trigger.3mf",
+      "category": "HOLD",
+      "part_count": 5,
+      "parts": [
+        "bubble_cradle_base",
+        "trigger_mount_arm",
+        "trigger_cam_finger",
+        "bubble_cradle_jaw_R",
+        "bubble_cradle_jaw_L"
+      ],
+      "max_z_mm": 30.9,
+      "solid_volume_cm3": 48.47,
+      "est_petg_g": 52.0,
+      "note": "DO NOT print final until bubble gun measured & trigger servo confirmed"
+    }
+  ]
+}

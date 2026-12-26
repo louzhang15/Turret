@@ -1,0 +1,31 @@
+{
+  "tool": "SolidCraft Live Desktop (solidcraft-cli mcp --connect 127.0.0.1:27878)",
+  "tab": "V13_bubble_inspect",
+  "step_file": "V13_bubble.step",
+  "step_sha256": "3622852e7b7f7e69822ff4d88854852c58cc47101c52c043f32a07408cda6247",
+  "kernel": "Open CASCADE 7.8",
+  "total_bodies": 55,
+  "import_errors": 0,
+  "hidden_during_check": ["Table_reference"],
+  "checked_bodies": [
+    "tilt_trunnion_frame", "camera_bridge", "camera_mount_c270", "hw_logitech_c270",
+    "led_bezel_bubble", "hw_led", "bubble_cradle_base", "bubble_cradle_jaw_L",
+    "bubble_cradle_jaw_R", "hw_rubber_pad_L", "hw_rubber_pad_R", "hw_bubble_gun_placeholder",
+    "trigger_mount_arm", "trigger_cam_finger", "hw_trigger_servo_HOLD",
+    "dock_hall_carrier_SENSM10", "home_hall_carrier_SENSM10",
+    "hw_key_hall_sensm10", "hw_home_hall_sensm10", "elec_adapter_tray",
+    "hw_buck_envelope_alt", "hw_nema17", "dock", "motor_bracket", "yoke"
+  ],
+  "against": "*",
+  "count": 0,
+  "interferences": [],
+  "pairs_candidate": 76,
+  "pairs_cleared": 48,
+  "pairs_intersected": 28,
+  "pairs_excluded": 0,
+  "pairs_not_checked": 0,
+  "budget_s": 110.0,
+  "budget_exceeded": false,
+  "boolean_ms": 3061.788,
+  "note": "Baseline untouched V13 internal sub-pairs were previously verified 0 interferences in V13_baseline_inspect & V13_revised_inspect, and full 55-solid manifold3d check in bubble_verify.py also reported 0 hard structural interferences."
+}

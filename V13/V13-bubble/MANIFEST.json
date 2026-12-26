@@ -1,0 +1,488 @@
+{
+  "package": "V13-bubble-package",
+  "source_repo": "https://github.com/louzhang15/Turret (V13, commit 949cbfdf329c033254d94f134fdec980e19a00fb)",
+  "file_count": 96,
+  "total_bytes": 65514496,
+  "files": [
+    {
+      "path": "3mf/Plate_01_Fit_Tests_PRINT_FIRST.3mf",
+      "bytes": 292385,
+      "sha256": "356cef942c610ceefa24ebb942f7bb405b0d0f951478e517dfbfe4d1e90cdf9e"
+    },
+    {
+      "path": "3mf/Plate_02_Base_Plate.3mf",
+      "bytes": 173613,
+      "sha256": "48daa79c24ec80688df48500fb2a4213a3429e8ce54f0c8d4ee2a84037666929"
+    },
+    {
+      "path": "3mf/Plate_03_Pan_Housing.3mf",
+      "bytes": 450643,
+      "sha256": "46f1d1b54db82e6577e6ddecf5729e9acbee63c788c100e6059e029480f4904c"
+    },
+    {
+      "path": "3mf/Plate_04_Turntable.3mf",
+      "bytes": 209156,
+      "sha256": "ffca399e0548ed51024687a8823b7c6d91558e47a60aa8bce576b03000735b19"
+    },
+    {
+      "path": "3mf/Plate_05_Gears_0p12mm.3mf",
+      "bytes": 245291,
+      "sha256": "f9002517bbf742be9dda3c424786acacb40572b669db68b07f40ed2eb969900b"
+    },
+    {
+      "path": "3mf/Plate_06_Yoke_and_Covers.3mf",
+      "bytes": 549131,
+      "sha256": "187fbd6093da06b3e45e6270f0256ad50b8b0c9a851ab207604ed661f8c835de"
+    },
+    {
+      "path": "3mf/Plate_07_Trunnion_Bridge_Bracket_Tray.3mf",
+      "bytes": 363823,
+      "sha256": "c9f26d067be91842d229dcfd92913c7ee0848c1d72438735a111e1ac3c82e53c"
+    },
+    {
+      "path": "3mf/Plate_08_Handset_Dock_Key_Guides.3mf",
+      "bytes": 588598,
+      "sha256": "0af2127281d736f6aa8b4773a0f7ce970c43c70b04f30c39169941f75e28b3fe"
+    },
+    {
+      "path": "3mf/Plate_09_Table_Clamps_x2.3mf",
+      "bytes": 1911737,
+      "sha256": "8e504cf7aabda124ca7796b4dfcd62bcdaaa5f7cabccd2dccf67cd404f9c7476"
+    },
+    {
+      "path": "3mf/Plate_10_CONDITIONAL_Sensors_and_Cam.3mf",
+      "bytes": 100796,
+      "sha256": "ef59cc826a30035abca2292953f82a02d2689c18a15c261ac6f5348ed9909f4a"
+    },
+    {
+      "path": "3mf/Plate_11_HOLD_Universal_Cradle_Trigger.3mf",
+      "bytes": 121661,
+      "sha256": "9bb298e23730292df36b4887255c6bb6275a66f2819a70666178f96399623d2b"
+    },
+    {
+      "path": "3mf/Plate_Small_Covers_and_Clamp_Hardware.3mf",
+      "bytes": 1946606,
+      "sha256": "c216730ca79a5e9d81949f651ea34ad27c4ee81965c210b0658c191e146e305d"
+    },
+    {
+      "path": "3mf/plates_summary.json",
+      "bytes": 4854,
+      "sha256": "8fdea698ccbba2da613e0e09295f0ffe62bc54e0d65a6f8a0bc68c4ada7278a4"
+    },
+    {
+      "path": "cad/axle_spacer.step",
+      "bytes": 12256,
+      "sha256": "6f3950ee11e3ad6982bcadd94de7df770b9c83d4d2a7ef0e415a68d77c27407f"
+    },
+    {
+      "path": "cad/build/base.py",
+      "bytes": 962,
+      "sha256": "815c9bee5b856a9e0472c6727734ad553b68a6e1e8cdc507867e277bf253e36f"
+    },
+    {
+      "path": "cad/build/bracket_access.py",
+      "bytes": 357,
+      "sha256": "6f22c487b0425e2309f9bcf0d82fd2f4b9235d7ac66fc5a09a4334729506a16f"
+    },
+    {
+      "path": "cad/build/bubble_head.py",
+      "bytes": 12948,
+      "sha256": "40dbd06a75abe2cd6b11309624118bb48219a782dd4a9d010e46a753f62f3540"
+    },
+    {
+      "path": "cad/build/bushing.py",
+      "bytes": 2565,
+      "sha256": "a773fc75bdc04db1e2801d08ebc9412845329f1acbcbc38a66628b49c489ffe1"
+    },
+    {
+      "path": "cad/build/controls11.py",
+      "bytes": 4792,
+      "sha256": "5e74f344a0450371710770f160dbf38216cc6eb7821d8a685307641223afb15b"
+    },
+    {
+      "path": "cad/build/coupons_v13.py",
+      "bytes": 4566,
+      "sha256": "25652ffdc72ead6e9abf3466fa5369ffe7fd8f0c7bf0a6a96c8e51063c559826"
+    },
+    {
+      "path": "cad/build/cradle_parametric.py",
+      "bytes": 8622,
+      "sha256": "0bc7a166e89cfddad573b47991906cc3e50c384da2fed4e5adae0a070c0a1b92"
+    },
+    {
+      "path": "cad/build/drive11.py",
+      "bytes": 4720,
+      "sha256": "327e454ed38adf6c33d2a731f53c4748289575a02d85b794c7fca9017ee25adc"
+    },
+    {
+      "path": "cad/build/elec_tray.py",
+      "bytes": 2901,
+      "sha256": "c1cc96f7c27d92861f6790602e8ac32d6e3521b21b33630a18d6e9f208f5ba84"
+    },
+    {
+      "path": "cad/build/hall_carriers.py",
+      "bytes": 8821,
+      "sha256": "434e921d2d35f2d3d662e5c367f9b38df9d531b31e4f5115428d536a9e344069"
+    },
+    {
+      "path": "cad/build/head11.py",
+      "bytes": 2971,
+      "sha256": "5a15c59cd6e0f988e5eb28064e8b3d6bb3690e371d9b05cc3165abd327f3419f"
+    },
+    {
+      "path": "cad/build/led12.py",
+      "bytes": 810,
+      "sha256": "c4bdac5f3f89b914a5c88df14af10a97552710ba1a2308ed74a4d5dc5812a8f5"
+    },
+    {
+      "path": "cad/build/make.py",
+      "bytes": 4152,
+      "sha256": "9ad34bf2cc4c0c7de5f3762be78d589dafdeee0fe7ea4b2d8fa9229f57efe5ce"
+    },
+    {
+      "path": "cad/build/make_bubble.py",
+      "bytes": 11528,
+      "sha256": "683637ee5ee3bf905649ea3eb130ce161d19b3ee46c94f28c2ff10dbee9cecdc"
+    },
+    {
+      "path": "cad/build/README.txt",
+      "bytes": 1274,
+      "sha256": "99fc3458cb46659a736438aead79a397c2ad014026a5f2119b2e350c19b29d93"
+    },
+    {
+      "path": "cad/build/spacer.py",
+      "bytes": 883,
+      "sha256": "e06da4b519a688e40cbbf81ab8fd715b28aaeeea94e650199e97524775c61c23"
+    },
+    {
+      "path": "cad/build/trigger_actuator.py",
+      "bytes": 4770,
+      "sha256": "4192f2e19af298123541e6fb1b84f77a21f931a0f1c305f31941708438eac379"
+    },
+    {
+      "path": "cad/Handset.step",
+      "bytes": 472460,
+      "sha256": "ad45c32dd5a8e58a3f47ed6daec8100374c49f750a18e5bb5a22f5828f0f9391"
+    },
+    {
+      "path": "cad/V13_bubble.step",
+      "bytes": 18589420,
+      "sha256": "3622852e7b7f7e69822ff4d88854852c58cc47101c52c043f32a07408cda6247"
+    },
+    {
+      "path": "fit-test/6810_hub.stl",
+      "bytes": 63284,
+      "sha256": "06218f820b03edc37441a8e43f8df94a8038d588900dff53ffaea1917d6e3656"
+    },
+    {
+      "path": "fit-test/6810_seat.stl",
+      "bytes": 63284,
+      "sha256": "1848fabb2d84bace1af34ca15bcbba34be6e9372ebcda78a9de3f39a0916bbf1"
+    },
+    {
+      "path": "fit-test/c270_clip_coupon.stl",
+      "bytes": 3484,
+      "sha256": "d7308c172825d0b6792a3a6d21f36484c66b47084bed770e1aeb96ba9ad4c905"
+    },
+    {
+      "path": "fit-test/fastener_insert_coupon.stl",
+      "bytes": 317484,
+      "sha256": "808c26ffa591da1fce31f7253bc15fd0bd0a4ef224dedc113496ee679bfd0477"
+    },
+    {
+      "path": "fit-test/hall_pocket_coupon.stl",
+      "bytes": 65084,
+      "sha256": "3adb0f7056ef1a1cc8269602f0cbf0c5a05f7be7845e648099bdc3f6443e96ec"
+    },
+    {
+      "path": "fit-test/pinion_shaft_coupon.stl",
+      "bytes": 129384,
+      "sha256": "dcfc28cdec17701eb466b96f929f0bb1c19accedd78eda5bdea19935862e64d4"
+    },
+    {
+      "path": "fit-test/sensm10_pocket_coupon.stl",
+      "bytes": 65084,
+      "sha256": "a32f020356338474ee6f8fde178bb0e396c37bcf480761beec42bd5431116b6d"
+    },
+    {
+      "path": "fit-test/short_screw.stl",
+      "bytes": 377284,
+      "sha256": "85015a4792107aa544157bc8b4899a3ba923f69360307fea9b5454d06fe26fde"
+    },
+    {
+      "path": "images/bottom.png",
+      "bytes": 423930,
+      "sha256": "fd46a004798293395468b62140879ed5c505c7b2d0d792e89ef592c46015d05f"
+    },
+    {
+      "path": "images/closeup_cradle_c270.png",
+      "bytes": 483765,
+      "sha256": "88e7a422a21430751126e9ebd69e19675edfe781bfeb1ca452b40de1dc125aea"
+    },
+    {
+      "path": "images/electronics_bay_bottom.png",
+      "bytes": 314669,
+      "sha256": "9d886f16bc34505b61837aeb85b755aa584d91316f24b8dca53f77d8d783b787"
+    },
+    {
+      "path": "images/front.png",
+      "bytes": 180027,
+      "sha256": "4a839384561ee4005beb59f79e3ab985773d2ccc3d789a09d447a94e580d4f0c"
+    },
+    {
+      "path": "images/iso.png",
+      "bytes": 516442,
+      "sha256": "7449481c7b0211db1b0ebdf641578adb1ba8a0587bf8284a1e4728ccab375d9a"
+    },
+    {
+      "path": "images/section_pan_yz.png",
+      "bytes": 454476,
+      "sha256": "d56b9e68ff93db589ab2a068ab122657428519cf2bf6efbe52f13bce4d3db2af"
+    },
+    {
+      "path": "images/section_tilt_xz.png",
+      "bytes": 100386,
+      "sha256": "c1ca09041120815fba640f6ed2dfd4057243d946b84f7c106b962b4daacab9c2"
+    },
+    {
+      "path": "images/side.png",
+      "bytes": 172944,
+      "sha256": "fb62bcc607e6a1e8954f9b85fcd6470e87ddfb675e9bfe78035324a3f9bc4b9e"
+    },
+    {
+      "path": "PRINT-CHECKLIST-A1.md",
+      "bytes": 6048,
+      "sha256": "5757149a5326d887930b68650ad2daabe421ef1079deedce91a433b34ea68cc0"
+    },
+    {
+      "path": "stl/conditional_sensors_cam/camera_mount_5733.stl",
+      "bytes": 65884,
+      "sha256": "06721529dd2c34fd0ee1b5e0085058cc07e9d85fe5ce2aa1d3736f90c7ee567c"
+    },
+    {
+      "path": "stl/conditional_sensors_cam/camera_mount_c270.stl",
+      "bytes": 136684,
+      "sha256": "5bc1c838833208d4b3066a75ec7e2a7abab1fd028e51ffabe72ef1d7b4acdaa3"
+    },
+    {
+      "path": "stl/conditional_sensors_cam/dock_hall_carrier_SENSM10.stl",
+      "bytes": 70484,
+      "sha256": "8bf7af76a0551442e6fc3ec06832544473b0aecc054620569a1fd275e1297deb"
+    },
+    {
+      "path": "stl/conditional_sensors_cam/dock_hall_carrier_TO92.stl",
+      "bytes": 66084,
+      "sha256": "518440e0076825712fb3c4aac161895593d23623e908bfd0957460a1f71cf021"
+    },
+    {
+      "path": "stl/conditional_sensors_cam/home_hall_carrier_SENSM10.stl",
+      "bytes": 67884,
+      "sha256": "7cd7f4752103e5458ecaf9ddba8035ef847d262e6e91043afeeacb6bb71582ef"
+    },
+    {
+      "path": "stl/conditional_sensors_cam/home_hall_carrier_TO92.stl",
+      "bytes": 68884,
+      "sha256": "2a3d2d5de543965c7c195927441e3129d75bf4a231c85cd4b49866913c4a8314"
+    },
+    {
+      "path": "stl/hold_cradle_trigger/bubble_cradle_base.stl",
+      "bytes": 257684,
+      "sha256": "8f70b313d5db7dd039c7086771147f7bdc0bd72a626cda4976a2843e85c3ea8e"
+    },
+    {
+      "path": "stl/hold_cradle_trigger/bubble_cradle_jaw_L.stl",
+      "bytes": 69484,
+      "sha256": "4fc50c9e11c3fe1293121fefeca22b6216081e99df736a211659322e1085e804"
+    },
+    {
+      "path": "stl/hold_cradle_trigger/bubble_cradle_jaw_R.stl",
+      "bytes": 69484,
+      "sha256": "9817545617ca71a2371081edc94448b33acc99bd389f33703abecd4475e2bbc2"
+    },
+    {
+      "path": "stl/hold_cradle_trigger/trigger_cam_finger.stl",
+      "bytes": 58084,
+      "sha256": "69b54bb647c9349cfdd8743764cfe2df5ac1835e08cb789181a3335ead435bec"
+    },
+    {
+      "path": "stl/hold_cradle_trigger/trigger_mount_arm.stl",
+      "bytes": 84884,
+      "sha256": "6734eafddd2fb9f2796452e0a3dd83b04e8a209ec63b088cfa85dd0fd4826449"
+    },
+    {
+      "path": "stl/ready_print_now/axle_spacer.stl",
+      "bytes": 151284,
+      "sha256": "a2525fcd16e37d474db3827e28885ef2878536bc8e4122833ecff4d96244549e"
+    },
+    {
+      "path": "stl/ready_print_now/base_plate.stl",
+      "bytes": 667084,
+      "sha256": "95b6a48ea88778a83d9f90bca8c44da66a72024c9f81d8c06b5a4c005f4bce6d"
+    },
+    {
+      "path": "stl/ready_print_now/bearing_cover.stl",
+      "bytes": 901784,
+      "sha256": "6b0db3c0af68739014fab4dd4cae06d8e7ac32404e963b226f7a72293e91bea7"
+    },
+    {
+      "path": "stl/ready_print_now/camera_bridge.stl",
+      "bytes": 463984,
+      "sha256": "cdc5c0395ffcb519c43820e45bb2b63845d8bc4a31d156428e5dbeabd96202ca"
+    },
+    {
+      "path": "stl/ready_print_now/Console.stl",
+      "bytes": 1051684,
+      "sha256": "34296c93bc47f27eb32e53e1a8e9a3eed635d933bcd43d3dd47128908d822a05"
+    },
+    {
+      "path": "stl/ready_print_now/dock.stl",
+      "bytes": 195184,
+      "sha256": "c85cbc44ad40188aca918700594601b1f4b466af575d05e121ed6a9c86a4ba40"
+    },
+    {
+      "path": "stl/ready_print_now/elec_adapter_tray.stl",
+      "bytes": 268084,
+      "sha256": "6c545de0e8220cfc85bc0787193d4f392238a7fa5e65abe14aa0fedfb0e24a45"
+    },
+    {
+      "path": "stl/ready_print_now/Frame_x2.stl",
+      "bytes": 555984,
+      "sha256": "2725f952d9b4ecd9be289c5db031b95eb7dd2e51c4d309a3f9b5425985a43105"
+    },
+    {
+      "path": "stl/ready_print_now/Handset_guide.stl",
+      "bytes": 150184,
+      "sha256": "32d544c66c38c99bec80a432d5fef2a0980753b953f7411d4b4f3c055f643971"
+    },
+    {
+      "path": "stl/ready_print_now/key_cap.stl",
+      "bytes": 127484,
+      "sha256": "64acdebb566b46130badb36efea84e98187303649dbb46004480e9f35a637e4f"
+    },
+    {
+      "path": "stl/ready_print_now/led_bezel_bubble.stl",
+      "bytes": 126884,
+      "sha256": "a0c688bb514dec43f20125de559e15cf9566eafcf3907bc36fc99daf7ca071c6"
+    },
+    {
+      "path": "stl/ready_print_now/motor_bracket.stl",
+      "bytes": 287684,
+      "sha256": "9c9fb3a5e4766a863184f9cfe6f2effbf0cfaeb0791ee1e79225283bb8786d2d"
+    },
+    {
+      "path": "stl/ready_print_now/Nut_x2.stl",
+      "bytes": 710684,
+      "sha256": "7ec12e8dcabe1df43c7f068ae2e886786d256e3cb2112a855d9b764f9e2e3dbf"
+    },
+    {
+      "path": "stl/ready_print_now/pan_gear.stl",
+      "bytes": 640684,
+      "sha256": "8cf19706ed10876e8092b2fa0527450cbb37b3795899723bf87f5f9bc920a53e"
+    },
+    {
+      "path": "stl/ready_print_now/pan_housing.stl",
+      "bytes": 1573084,
+      "sha256": "ca1c960e281eda8bfa55cf295163b73da05a14f1d336e36dac51124c06a91896"
+    },
+    {
+      "path": "stl/ready_print_now/Panel.stl",
+      "bytes": 249884,
+      "sha256": "9ff5e3d48a343f0bea2396bec58429d99d56cac1df98992a0f4d8a1ed692be94"
+    },
+    {
+      "path": "stl/ready_print_now/pinion.stl",
+      "bytes": 215584,
+      "sha256": "3b45087744e8f71bdd9b98cb8c41a7c6c56f280611013f1c1e065230797e4b8c"
+    },
+    {
+      "path": "stl/ready_print_now/Reload_key.stl",
+      "bytes": 128284,
+      "sha256": "d8deda610bc3f0a911ee4b50412e7b1b8d4ead16594905e9af906d3568307471"
+    },
+    {
+      "path": "stl/ready_print_now/servo_cover.stl",
+      "bytes": 277484,
+      "sha256": "0a81d72647e56417215429bb042fdfa81a2f18be83866ee40da1e1a0f56bf7fb"
+    },
+    {
+      "path": "stl/ready_print_now/Shoe_x2.stl",
+      "bytes": 819884,
+      "sha256": "8f8d6cf3369b4b1b7e4ea42d8c29c363e12ae7cdc24f70cc0c5460eaeab6b4b8"
+    },
+    {
+      "path": "stl/ready_print_now/Spindle_x2.stl",
+      "bytes": 1567084,
+      "sha256": "aa0fe9934af03dbc1c0f36b100dc185b575c579314d9c9b00baecd3303f2f407"
+    },
+    {
+      "path": "stl/ready_print_now/tilt_trunnion_frame.stl",
+      "bytes": 431884,
+      "sha256": "4ea3523f0282361adbb1c5456dcd4138f775fe4d18fe0cf04d2c952dfa1dab84"
+    },
+    {
+      "path": "stl/ready_print_now/turntable2.stl",
+      "bytes": 798384,
+      "sha256": "268d9217ecec526714b180c8c47b2dd84341ae49e2280fe7ad891d6a19bdbdb4"
+    },
+    {
+      "path": "stl/ready_print_now/V13_guide.stl",
+      "bytes": 150184,
+      "sha256": "4782eb453172fcff4a99ab7a25a69c4a8510f3a8a181ea2a6561f23fe548d0e9"
+    },
+    {
+      "path": "stl/ready_print_now/yoke.stl",
+      "bytes": 902884,
+      "sha256": "d469528090824c07f2da8d2085c7669f8a2fd887a01526b2973c17e21d136180"
+    },
+    {
+      "path": "V13-BUBBLE-BUILD-AND-PHYSICS-REPORT.md",
+      "bytes": 20787,
+      "sha256": "808042be4eedf17e7408c89c2f50de169d73f2416860d8d15b098373712262ff"
+    },
+    {
+      "path": "verification/bubble_verify.json",
+      "bytes": 10960,
+      "sha256": "229f9b2236547c3438d2887fd743031c67f8e374e7dbc5f45bce3c59d25508a0"
+    },
+    {
+      "path": "verification/bubble_verify.py",
+      "bytes": 12232,
+      "sha256": "74372d5239f5f605334094df2f6dfc85041bd686f8ed1b527e93f2b3928d26c3"
+    },
+    {
+      "path": "verification/physics_bubble_mujoco.json",
+      "bytes": 19157,
+      "sha256": "007b29d351630f853824e1cb13b43aaa2634a692504eadf713704865fab8814b"
+    },
+    {
+      "path": "verification/physics_bubble_mujoco.py",
+      "bytes": 14202,
+      "sha256": "63c810e3138b85047a4f029407a66c81f223c38379720c3d99e14ba0a416edf8"
+    },
+    {
+      "path": "verification/solidcraft_interference.json",
+      "bytes": 1422,
+      "sha256": "a083ee02341caeef4d7ef78962754d935d2572c08031a952c870540b8c4ce9cd"
+    },
+    {
+      "path": "verification/v13_bubble.xml",
+      "bytes": 994,
+      "sha256": "0bb3da7b241ace13971e0194a6c2890de660deaf4ae137bc2a138a3a9ccfadd0"
+    },
+    {
+      "path": "viewer/V13-bubble-assembly.html",
+      "bytes": 9465825,
+      "sha256": "209c14b76ae18241a1a73f4a5c930d913cca305e99d4b5979b7470660be8f1ae"
+    },
+    {
+      "path": "viewer/V13-bubble-step-by-step.html",
+      "bytes": 9472730,
+      "sha256": "aa0c4acf3aec496d95e7f32081f5dcd2e118290c2d78e275deb4f80f937dc9a2"
+    },
+    {
+      "path": "viewer/V13-handset.html",
+      "bytes": 2220232,
+      "sha256": "0bd31712f9e8ef867ca56bf8a8ae8d75949e1ad835d2d518a1b96d41d524ff1e"
+    }
+  ]
+}
