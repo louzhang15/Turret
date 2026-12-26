@@ -2,6 +2,10 @@
 
 A 3D-printed tabletop game with a wired joystick, a USB camera and a magnetic reload key. Aim by hand or let the camera follow a printed target. You get three attempts to line up the crosshair and press the score button.
 
+**[Claude CAD instructions](V13/CLAUDE-CAD.md)** · [Hardware fit checks](V13/BUILD-REVIEW.md) · [Independent review](V13/CLAUDE-REVIEW.md)
+
+For CAD work, use the current `main` branch. The versioned print kit below predates these review instructions and the interactive viewer generator.
+
 **[Download the V13 print and build kit (ZIP, 30.7 MiB)](https://github.com/louzhang15/Turret/releases/download/v13.0.0/Turret-V13.zip)** · [Release notes](https://github.com/louzhang15/Turret/releases/tag/v13.0.0)
 
 Extract the ZIP and open `START-HERE.txt` for the print checklist. The kit includes the STL and STEP files, assembly guide, parts list, wiring diagrams, firmware, camera app and target card.
