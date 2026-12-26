@@ -1,6 +1,6 @@
 # V13 | Magnetic key and lower cost
 
-[Check the alternate hardware kit and print order](BUILD-REVIEW.md) · [Independent Claude review prompt](CLAUDE-REVIEW.md)
+[Check the alternate hardware kit and print order](BUILD-REVIEW.md) · [Claude CAD task](CLAUDE-CAD.md) · [Independent review](CLAUDE-REVIEW.md)
 
 V13 is a tabletop camera turret for a target game. It follows one printed marker or is aimed by joystick, and the player presses a button to score. The laptop shows the video, a drawn beam and the score. See the [project README](../README.md) for the full list of functions.
 
@@ -13,6 +13,12 @@ Open [V13.step](V13.step) and [Handset.step](Handset.step) separately. The [axle
 **Light** — The [20° red LED](https://www.kingbrightusa.com/images/catalog/SPEC/WP7113LSECK-J3.pdf) indicates centre lock and flashes on a valid manual attempt. Its broad light may be hard to see on a distant surface. The beam is drawn on the laptop. No laser, projectile or automatic shot is fitted.
 
 **Reload key** — The key now holds a sealed magnet that a Hall sensor reads through the dock wall. It has no wires, plug or contacts. Pull it fully clear of the dock to reload. Never leave the magnet loose or exposed.
+
+## View and revise the CAD
+
+Open [V13.step](V13.step) and [Handset.step](Handset.step) in a CAD viewer. For offline interactive views, install NumPy and trimesh 5.2.2, then run `python V13/verification/preview.py ../V13-view` from the repository root. Open the generated HTML files in a WebGL browser. Drag to orbit and scroll to zoom. Select a part to isolate it. Explode separates the parts for inspection only. These previews use the saved verification meshes, omit the table and show the axle spacer inside the modeled fastener stack. Slice the separate [spacer](stl/axle_spacer.stl) for fabrication.
+
+To have Claude revise the design, give it the V13 folder including build/inputs and [the CAD task](CLAUDE-CAD.md). Use a working copy and keep trial parts separate. Check the [alternate hardware guide](BUILD-REVIEW.md) before the full print.
 
 ## Before spending money
 
