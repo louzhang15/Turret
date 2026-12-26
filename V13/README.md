@@ -1,5 +1,7 @@
 # V13 | Magnetic key and lower cost
 
+[Check the alternate hardware kit and print order](BUILD-REVIEW.md) · [Independent Claude review prompt](CLAUDE-REVIEW.md)
+
 V13 is a tabletop camera turret for a target game. It follows one printed marker or is aimed by joystick, and the player presses a button to score. The laptop shows the video, a drawn beam and the score. See the [project README](../README.md) for the full list of functions.
 
 Start with the [30-page illustrated guide](V13-assembly-guide.pdf). **From a finished V12, print only dock, Reload_key, key_cap and axle_spacer.** The other 24 print files are unchanged, and V13_guide is the V12 guide under a new name. Fit the LED after step 11 and before adding the camera. See p. 27 for the nose, p. 28 for tracking and pp. 29–30 for wiring.
