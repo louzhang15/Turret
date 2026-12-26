@@ -1,0 +1,9 @@
+PASS V14.step 42 solids, V14_handset.step 6 solids
+PASS static fit, 42 turret and 6 handset solids
+PASS module bore, front lip and head face hold a 7.0 x 21 module. Beam opening 5.0
+PASS 2 x M2x6, 3.6 bite, 4.0 head and 3.1 driver shaft
+PASS two 1.9 insulated wires through the barrel and rear cover
+PASS 101 tilt positions from -20 to +30
+PASS switch hole and full washer seat
+PASS laser_nose closed single solid [18. 18. 23.] 1.64 cm3
+PASS Panel closed single solid [148.  76.   3.] 29.32 cm3

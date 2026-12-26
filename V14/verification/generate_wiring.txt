@@ -1,0 +1,1 @@
+PASS laser wiring sheet matches the sketch pin and parts
