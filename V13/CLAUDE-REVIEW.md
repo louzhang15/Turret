@@ -1,12 +1,12 @@
 # Independent V13 build review
 
-Copy the text below into Claude Code with the repository available, or provide the V13 folder as an attachment to a session capable of running Python.
+Use the current [V13 source on main](https://github.com/louzhang15/Turret/tree/main/V13) in a session that can download files and run Python. When reviewing a proposed revision, compare it with that baseline.
 
 ---
 
 Act as the independent mechanical, electronics and firmware reviewer for the V13 tabletop camera game. Decide whether I can assemble and commission it with the kit in V13/BUILD-REVIEW.md. It uses a red indicator LED, laptop camera scoring and a manual score button. Stay within that design. Inspect the actual checkout. Do not change the original files or send hardware commands.
 
-Start with git rev-parse HEAD and check that V13/BUILD-REVIEW.md and V13/verification/kit_fit.py exist. If absent, ask for the codex/v13-build-review branch. Read the build review, illustrated assembly guide, controller notes, wiring PDF, drive-fit, controls-fit, head-fit, VALIDATION and scoring instructions. Treat vendor descriptions as nominal and any example measurements as unverified. Keep the Bubble-machine files out of the analysis.
+Record the commit with `git rev-parse HEAD` when available. Confirm V13/BUILD-REVIEW.md and V13/verification/kit_fit.py exist. If absent, fetch a clean copy of `main` from https://github.com/louzhang15/Turret in a separate directory. Preserve any revised files under review. Read the build review, illustrated assembly guide, controller notes, wiring PDF, drive-fit, controls-fit, head-fit, VALIDATION and scoring instructions. Treat vendor descriptions as nominal and any example measurements as unverified. Keep the Bubble-machine files out of the analysis.
 
 1. Return separate GO, CONDITIONAL or NO-GO verdicts for test printing, full printing, unpowered assembly, powered homing and tracking. State the first blocking step, why, and the fastest way to resolve it.
 2. Map each kit item to the CAD using its actual dimensions, coordinate frame and tolerance. Check the 38 mm motor, shaft shoulder and grub contact, mesh/backlash, seal and shield clearances, tilt axle, screw type and engagement, insert spacing, horn and bearing assembly order, tool access, clamp creep, cable travel, pinches and added camera torque. Distinguish the 6810 pan bearing from the 608 tilt bearing. Reconcile every fastener quantity. Identify which button heads can be used without changing the CAD.
